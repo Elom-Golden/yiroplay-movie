@@ -12,10 +12,10 @@
 | Q3 | Le dépôt ne contient **que des PNG et JPG** (aucun SVG, AI ou PDF). Originaux conservés ; aucune vectorisation définitive sans présentation préalable. | ✅ |
 | Q4 | Copies renommées / optimisées autorisées, **originaux conservés intégralement**. | ✅ |
 | Q5 | **Vert = identité** (signature, progression, états positifs) · **Orange = action** (actions principales, interactions, sélections, mises en évidence). L'orange participe à la personnalité sans remplacer le vert. | ✅ |
-| Q6 | Dominante sombre **sans proportion imposée** ; refus des interfaces plates et monotones : nuances de noir, gris, surfaces contrastées, visuels, espaces lumineux. Orange de la piste 2 jugé **trop prononcé** → nuances adoucies proposées (piste 3). | 🟡 piste 3 à valider |
+| Q6 | Dominante sombre **sans proportion imposée** ; refus des interfaces plates et monotones : nuances de noir, gris, surfaces contrastées, visuels, espaces lumineux. Après comparaison avec la piste 3 (orange adouci), **la piste 2 est retenue telle quelle** : Braise `#FF7A1A`, Ambre `#FF9A3D`, Terre cuite `#C2410C`. | ✅ |
 | Q7 | Couleur du texte sur bouton choisie **selon le contraste mesuré** (noir ou blanc). Aucune information portée par la seule couleur. | ✅ |
-| Q8 | Identité originale ; inspiration des standards de qualité (composition, navigation, affiches, animations) sans reproduction. **Deux directions artistiques** à proposer. | 🟡 2 pistes proposées |
-| Q9 | « Salle obscure » comme point de départ, éléments de marque **subtils** ; une piste avec **plus de profondeur, de couleur et de vie**. **Piste 2 préférée** (motif, barre de menu visible) → piste 3 « Crépuscule doux » proposée. | 🟡 piste 3 à valider |
+| Q8 | Identité originale ; inspiration des standards de qualité (composition, navigation, affiches, animations) sans reproduction. Trois pistes présentées, **piste 2 retenue**. | ✅ |
+| Q9 | **Direction artistique retenue le 21/12 : piste 2 « Crépuscule »** (couleur d'ambiance tirée de l'affiche, barre de navigation en verre, motif en filigrane, orange lumineux pour l'action). Piste 3 écartée. | ✅ |
 | Q10 | **Interface sombre pour les trois espaces** ; mode clair possible plus tard (architecture prête). | ✅ |
 
 ## B. Modèle économique et règles d'accès
@@ -98,7 +98,7 @@ Pays de la démo : Togo, Nigeria, Ghana, Côte d'Ivoire, Sénégal, Cameroun, Af
 | # | Décision | Statut |
 |---|---|---|
 | Q39 | Pas de Figma : **PDF professionnel + prototype interactif + ressources et composants**. | ✅ |
-| Q40 | PDF **16:9, en français**, couvrant les trois espaces, variantes smartphone / tablette / ordinateur des écrans majeurs, écrans secondaires, formulaires, modales, menus, états, notifications, parcours, composants. ~30 écrans comme base, sans limite artificielle. | 🟡 organisation proposée |
+| Q40 | ✅ **PDF v1 livré le 21/12** : [`maquette/Yiroplay-Movie-Presentation-v1.pdf`](maquette/Yiroplay-Movie-Presentation-v1.pdf) (98 pages). PDF **16:9, en français**, couvrant les trois espaces, variantes smartphone / tablette / ordinateur des écrans majeurs, écrans secondaires, formulaires, modales, menus, états, notifications, parcours, composants. ~30 écrans comme base, sans limite artificielle. | 🟡 organisation proposée |
 | Q41 | Prototype **hébergé** (prévisualisation Vercel) **et** conservé dans le dépôt. | ✅ |
 | Q42 | Choix de l'approche Android reporté à la phase mobile (comparaison des trois approches à présenter). | ⏳ |
 

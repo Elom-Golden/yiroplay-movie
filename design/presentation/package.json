@@ -1,0 +1,11 @@
+{
+  "name": "yiroplay-movie-presentation",
+  "private": true,
+  "description": "Génération du PDF de présentation de Yiroplay Movie",
+  "scripts": {
+    "build": "python3 build.py && node render.js index.html ../../docs/maquette/Yiroplay-Movie-Presentation-v1.pdf"
+  },
+  "dependencies": {
+    "pdf-lib": "^1.17.1"
+  }
+}

@@ -1,6 +1,6 @@
 # Yiroplay Movie — Propositions avant la conception (phase 2)
 
-> 21/12/2026 · Statut : **piste 3 soumise à validation** · La production définitive du PDF n'est **pas** commencée.
+> 21/12/2026 · Statut : ✅ **piste 2 « Crépuscule » retenue** (piste 3 écartée) · PDF de présentation v1 livré : [`maquette/Yiroplay-Movie-Presentation-v1.pdf`](maquette/Yiroplay-Movie-Presentation-v1.pdf).
 > Décisions de référence : [`DECISIONS.md`](DECISIONS.md).
 
 Sommaire
