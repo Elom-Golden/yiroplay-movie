@@ -1,0 +1,59 @@
+# Yiroplay Movie — démonstration Web (phase 3)
+
+Application Next.js de la démonstration publique de Yiroplay Movie. **Contenus, prix, paiements, envois vidéo et statistiques fictifs.**
+
+## Lancer
+
+```bash
+npm install
+```
+
+Créer `.env.local` (jamais commité) :
+
+```bash
+SUPABASE_URL=https://<projet>.supabase.co
+SUPABASE_SECRET_KEY=<clé secrète Supabase, sb_secret_…>
+SESSION_SECRET=<32 caractères aléatoires minimum>
+```
+
+```bash
+npm run dev
+```
+
+Autres commandes : `npm run build`, `npm test` (règles métier, 38 tests), `npm run lint`, `npm run typecheck`.
+
+Parcours de bout en bout (Playwright installé sur la machine ; **écrit dans la base de démo puis la réinitialise**) :
+
+```bash
+BASE=http://localhost:3000 node e2e/parcours.mjs
+```
+
+## Architecture
+
+| Dossier | Rôle |
+|---|---|
+| `src/domain/` | Règles métier en TypeScript pur : accès, location, publicité, tarifs, statuts de production, **fiche de soumission** (`submission.ts`), **statistiques simulées et revenus estimés** (`stats.ts`). Réutilisables par une API et l'application mobile. Testées. |
+| `src/data/` | Catalogue de référence (48 œuvres fictives) et données de référence (pays, langues, genres). |
+| `src/services/` | Accès aux données, **serveur uniquement** : `db.ts` (API REST Supabase, sans SDK), `session.ts` (cookie signé, état personnel en base), `guards.ts` (contrôles par rôle), `catalog.ts` (catalogue de référence + productions publiées + réglages admin, mis en cache et invalidé à chaque modification), `productions.ts`. |
+| `src/ui/` | Système de design de la piste 2 « Crépuscule » (jetons dans `src/app/globals.css`) ; `dashboard.tsx` pour les espaces de gestion. |
+| `src/i18n/` | Textes de l'interface (français ; anglais prévu). |
+| `src/app/` | Routes : `(site)` espace spectateur, `(auth)` connexion et inscription, `pro/` espace producteur, `admin/` administration. |
+| `supabase/migrations/` | Schéma, sécurité et fonction `reset_demo()` (données de démonstration). |
+
+Next.js 16 avec Cache Components : les parties qui lisent la session ou l'heure sont rendues à la requête, dans des `<Suspense>`.
+
+## Base partagée (Supabase)
+
+- Tables : `profiles`, `producers`, `my_list`, `progress`, `reactions`, `rentals`, `productions`, `production_events` (historique des statuts), `catalog_overrides`, `demo_meta`.
+- **Sécurité** : l'application n'accède à la base que depuis le serveur. La sécurité au niveau des lignes est activée sur toutes les tables **sans aucune politique** pour la clé publique : celle-ci ne peut rien lire ni écrire. Les règles par rôle sont appliquées par le serveur, dans chaque page et chaque action.
+- **Session** : cookie `httpOnly` signé (HMAC) ne contenant que l'identifiant du compte ; le rôle est relu en base à chaque requête.
+- **Comptes créés** : Supabase Auth (mot de passe haché par Supabase), confirmés d'office, sans envoi d'e-mail ; supprimés à la réinitialisation.
+- **Réinitialisation** : `/admin/parametres` (ou `select public.reset_demo();`).
+- Appliquer les migrations : exécuter les fichiers de `supabase/migrations/` dans l'ordre (éditeur SQL de Supabase ou API de gestion).
+
+## Démonstration
+
+- Comptes de démonstration sur `/connexion` : spectateur gratuit, spectateur Premium, producteur (Lagune Films), administrateur. Les comptes créés se connectent par e-mail et mot de passe depuis n'importe quel appareil.
+- Bandeau « Version de démonstration » et pays simulé (restrictions géographiques).
+- Envoi vidéo **simulé** : le fichier choisi reste sur l'appareil, rien n'est transmis.
+- Non indexée par les moteurs de recherche (`robots`).

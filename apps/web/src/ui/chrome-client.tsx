@@ -1,0 +1,76 @@
+'use client';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { useRef } from 'react';
+import { Bookmark, ChevronDown, Compass, House, MapPin, Search, User } from 'lucide-react';
+import { setCountry } from '@/app/actions';
+import { COUNTRIES, SIMULATED_COUNTRIES } from '@/data/reference';
+import type { CountryCode } from '@/domain/types';
+import { t } from '@/i18n/fr';
+import { cn } from './primitives';
+
+const LINKS = [
+  { href: '/', label: t.nav.home, exact: true },
+  { href: '/catalogue?type=film', label: t.nav.films, match: 'type=film' },
+  { href: '/catalogue?type=serie', label: t.nav.series, match: 'type=serie' },
+  { href: '/catalogue?type=documentaire', label: t.nav.docs, match: 'type=documentaire' },
+  { href: '/explorer', label: t.nav.explore },
+  { href: '/ma-liste', label: t.nav.myList },
+];
+
+export function NavLinks() {
+  const path = usePathname();
+  return (
+    <nav aria-label="Navigation principale" className="hidden items-center gap-7 lg:flex">
+      {LINKS.map((l) => {
+        const base = l.href.split('?')[0];
+        const on = l.exact ? path === '/' : path.startsWith(base) && base !== '/catalogue';
+        return (
+          <Link key={l.href} href={l.href} aria-current={on ? 'page' : undefined}
+            className={cn('relative py-6 text-sm transition-colors', on ? 'font-bold text-ivory after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:rounded-full after:bg-ember' : 'font-medium text-sand hover:text-ivory')}>
+            {l.label}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+export function MobileTabBar() {
+  const path = usePathname();
+  const items = [
+    { href: '/', label: t.nav.home, Icon: House, on: path === '/' },
+    { href: '/explorer', label: t.nav.exploreShort, Icon: Compass, on: path.startsWith('/explorer') || path.startsWith('/catalogue') },
+    { href: '/recherche', label: t.nav.search, Icon: Search, on: path.startsWith('/recherche') },
+    { href: '/ma-liste', label: t.nav.myList, Icon: Bookmark, on: path.startsWith('/ma-liste') },
+    { href: '/compte', label: t.nav.profile, Icon: User, on: path.startsWith('/compte') || path.startsWith('/connexion') },
+  ];
+  return (
+    <nav aria-label="Navigation" className="fixed inset-x-0 bottom-0 z-40 flex border-t border-white/8 bg-night-2/92 px-2 pb-[max(env(safe-area-inset-bottom),10px)] pt-2.5 backdrop-blur-md lg:hidden">
+      {items.map(({ href, label, Icon, on }) => (
+        <Link key={href} href={href} aria-current={on ? 'page' : undefined} className={cn('flex flex-1 flex-col items-center gap-1 text-[10.5px] font-semibold', on ? 'text-ember' : 'text-taupe')}>
+          <Icon className="size-[21px]" strokeWidth={on ? 2.4 : 2} aria-hidden="true" />
+          {label}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
+export function CountrySelect({ country }: { country: CountryCode }) {
+  const form = useRef<HTMLFormElement>(null);
+  return (
+    <form ref={form} action={setCountry} className="ml-auto flex items-center gap-1.5 text-sand">
+      <MapPin className="size-3.5" aria-hidden="true" />
+      <label htmlFor="sim-country" className="hidden sm:inline">{t.demo.country} :</label>
+      <span className="relative">
+        <select id="sim-country" name="country" defaultValue={country} onChange={() => form.current?.requestSubmit()}
+          className="cursor-pointer appearance-none bg-transparent pr-4 font-bold text-ivory outline-none">
+          {SIMULATED_COUNTRIES.map((c) => <option key={c} value={c} className="bg-surface text-ivory">{COUNTRIES[c].name}</option>)}
+        </select>
+        <ChevronDown className="pointer-events-none absolute right-0 top-1/2 size-3 -translate-y-1/2" aria-hidden="true" />
+      </span>
+      <noscript><button type="submit" className="underline">OK</button></noscript>
+    </form>
+  );
+}
