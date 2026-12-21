@@ -1,7 +1,7 @@
 # Yiroplay Movie — Phase 1 : analyse et clarification
 
 > **Livrable de la phase 1** du cahier des charges v1.0 · 21/12/2026
-> Statut : **en attente de vos réponses** · Aucun développement, aucune maquette lancés.
+> Statut : ✅ **réponses reçues le 21/12/2026** — consolidées dans [`DECISIONS.md`](DECISIONS.md) ; propositions de suite dans [`PHASE-2-PROPOSITIONS.md`](PHASE-2-PROPOSITIONS.md).
 
 **Comment répondre** : chaque question porte un identifiant (Q1, Q2…). Répondez simplement « Q7 : B » ou « Q7 : recommandation acceptée ». Les questions marquées **🔴 bloquante** doivent être tranchées avant la phase 2 (conception UI/UX) ; les **🟠** avant la phase 3 (développement) ; les **⚪** peuvent attendre la version de production.
 
