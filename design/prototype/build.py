@@ -32,7 +32,7 @@ add('home_visitor', 'Accueil visiteur', 'Spectateur', lambda: V.home_desk(False)
 add('home', 'Accueil connecté', 'Spectateur', lambda: V.home_desk(True), lambda: V.home_tab(True), lambda: V.home_mob(True),
     links=[('Regarder', 'player'), ('Bande-annonce', 'player'), ('Ma liste', 'mylist'), ('Tout voir', 'catalogue'), ('Tout', 'history')])
 add('home_rows', 'Accueil · suite (Top 10, collections)', 'Spectateur', V.home_desk_rows,
-    links=[('Toutes les collections', 'collection'), ('Voix de femmes', 'collection'), ('Contes et légendes', 'collection'), ('Lagos, Accra, Abidjan', 'collection'), ('Drame', 'catalogue'), ('Tous', 'catalogue')])
+    links=[('COLLECTION', 'collection'), ('Collection', 'collection'), ('Toutes les collections', 'collection'), ('Voix de femmes', 'collection'), ('Contes et légendes', 'collection'), ('Lagos, Accra, Abidjan', 'collection'), ('Drame', 'catalogue'), ('Tous', 'catalogue')])
 add('catalogue', 'Catalogue et filtres', 'Spectateur', V.catalogue_desk, mob=V.filters_mob,
     links=[('Voir 18 résultats', 'catalogue'), ('Réinitialiser', 'catalogue')])
 add('search', 'Recherche', 'Spectateur', V.search_desk, mob=V.search_results_mob,

@@ -12,7 +12,7 @@
 <body class="proto">
 <header class="ptop">
   <button class="pbtn icon" id="menuBtn" title="Tous les écrans" aria-label="Tous les écrans"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
-  <div class="pbrand"><img src="assets/symbole-negatif.png" alt=""><span>MOVIE</span><em>Prototype</em></div>
+  <div class="pbrand"><img src="assets/symbole-negatif.png" alt=""><span>MOVIE</span><em><b class="lg">PROTOTYPE – DÉMONSTRATION</b><b class="sm">PROTOTYPE</b></em></div>
   <select id="flowSel" class="psel" aria-label="Parcours"></select>
   <div class="pseg" id="devSeg" role="group" aria-label="Appareil">
     <button data-d="desk" title="Ordinateur"><svg class="i" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span>Ordinateur</span></button>
@@ -35,12 +35,27 @@
 <main class="pstage" id="stage"><div id="device"></div></main>
 
 <footer class="pfoot">
-  <span class="pdemo"><i></i>Prototype de conception · contenus, prix et paiements fictifs</span>
+  <span class="pdemo"><i></i>PROTOTYPE – DÉMONSTRATION · fonctions simulées : aucun compte, paiement ni vidéo réels</span>
   <span id="title" class="ptitle"></span>
   <span id="note" class="pnote"></span>
   <span class="phelp">Cliquez dans l’écran pour naviguer · ← → pour avancer · H pour les zones cliquables</span>
 </footer>
 
+<div class="pintro" id="intro" role="dialog" aria-modal="true" aria-labelledby="introT">
+  <div class="pintro-box">
+    <img src="assets/logo-negatif.png" alt="Yiroplay" style="height:54px">
+    <div class="pintro-tag">PROTOTYPE – DÉMONSTRATION</div>
+    <h1 id="introT">Prototype interactif de Yiroplay Movie</h1>
+    <p>Ce prototype sert à <b>présenter et tester l’expérience</b> de la future plateforme. Ce n’est pas un service en fonctionnement :</p>
+    <ul>
+      <li>les comptes, abonnements, locations et paiements (TMoney, Flooz, carte) sont <b>simulés</b> — rien n’est débité, aucune donnée n’est enregistrée ;</li>
+      <li>les œuvres, personnes, prix et statistiques sont <b>fictifs</b> ; les affiches sont provisoires ;</li>
+      <li>aucune vidéo n’est diffusée : le lecteur est une maquette.</li>
+    </ul>
+    <p class="pintro-how">Cliquez dans l’écran pour naviguer · menu ☰ pour tous les écrans · « Parcours » pour une visite guidée · bouton <span>⌖</span> pour voir les zones cliquables.</p>
+    <button class="pintro-go" id="introGo">Commencer la visite</button>
+  </div>
+</div>
 <script src="screens.js"></script>
 <script src="proto.js"></script>
 </body>

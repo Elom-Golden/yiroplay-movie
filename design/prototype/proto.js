@@ -78,7 +78,10 @@
     const viewer = !D.groupNav[s.group];
     const rules = [...s.links, ...(viewer ? D.viewerNav : D.groupNav[s.group])];
     const counts = {};
-    const els = [...device.querySelectorAll(CAND)];
+    // fenêtre modale ouverte : seul son contenu est actif, le voile la referme
+    const layer = device.querySelector('.modal, .sheet');
+    const scope = device.querySelector('.scrim') && layer ? layer : device;
+    const els = [...scope.querySelectorAll(CAND)];
     for (const el of els) {
       if (el.closest('[data-go]') && el.closest('[data-go]') !== el) continue;
       const t = norm(el.innerText);
@@ -98,8 +101,8 @@
       }
     }
     // icônes seules
-    const ico = (sel, go) => device.querySelectorAll(sel).forEach((e) => { if (!e.closest('[data-go]') && D.screens[go]) e.dataset.go = go; });
-    device.querySelectorAll('.ibtn:has(.i-arrow-left)').forEach((e) => (e.dataset.go = '__back'));
+    const ico = (sel, go) => scope.querySelectorAll(sel).forEach((e) => { if (!e.closest('[data-go]') && D.screens[go]) e.dataset.go = go; });
+    scope.querySelectorAll('.ibtn:has(.i-arrow-left)').forEach((e) => (e.dataset.go = '__back'));
     device.querySelectorAll('.modal .i-x, .menu .i-x').forEach((e) => (e.dataset.go = '__back'));
     if (viewer) {
       ico('.ibtn:has(.i-bell)', 'notif');
@@ -108,7 +111,8 @@
       ico('.lg', 'home');
       ico('.ctrl .i-subtitles, .ctrl .i-circle-pause', 'player_panel');
     }
-    device.querySelectorAll('.side .lg').forEach((e) => (e.dataset.go = s.group === 'Producteur' ? 'pro_dash' : 'admin_dash'));
+    if (scope !== device) device.querySelectorAll('.scrim').forEach((e) => (e.dataset.go = '__back'));
+    scope.querySelectorAll('.side .lg').forEach((e) => (e.dataset.go = s.group === 'Producteur' ? 'pro_dash' : 'admin_dash'));
   }
 
   device.addEventListener('click', (e) => {
@@ -175,7 +179,7 @@
     if (e.key === 'ArrowRight') step(1);
     else if (e.key === 'ArrowLeft') step(-1);
     else if (e.key.toLowerCase() === 'h') toggleHs();
-    else if (e.key === 'Escape') drawer(false);
+    else if (e.key === 'Escape') { drawer(false); intro.hidden = true; }
   });
   window.addEventListener('resize', fit);
   window.addEventListener('hashchange', () => {
@@ -183,6 +187,12 @@
     if (SIZES[d] && d !== 'land' && d !== dev) { dev = d; document.querySelectorAll('#devSeg button').forEach((b) => b.classList.toggle('on', b.dataset.d === d)); }
     if (D.screens[id] && (id !== cur || d)) show(id);
   });
+
+  // message d'accueil « PROTOTYPE – DÉMONSTRATION » (une fois par appareil)
+  const intro = $('#intro');
+  const seen = (() => { try { return localStorage.getItem('yp-proto-intro') === '1'; } catch (e) { return false; } })();
+  intro.hidden = seen;
+  $('#introGo').onclick = () => { intro.hidden = true; try { localStorage.setItem('yp-proto-intro', '1'); } catch (e) { /* navigation privée */ } };
 
   // démarrage : #ecran~appareil, sinon appareil selon la largeur de la fenêtre
   const [hId, hDev] = decodeURIComponent(location.hash.slice(1)).split('~');
