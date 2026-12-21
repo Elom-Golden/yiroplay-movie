@@ -441,7 +441,7 @@ Chaque écran est à concevoir en **mobile, tablette et desktop**, avec ses éta
 | D1 | **Nom et logo** | Le logo dit « YiroPlay ». Faut-il un logo « Yiroplay **Movie** » (lockup) ou « Movie » est-il seulement un nom de service ? | Faire produire un lockup officiel par le designer ; sinon utiliser le logo actuel + « MOVIE » en baseline selon des règles écrites. |
 | D2 | **Fichiers source** | Pouvez-vous fournir les **vecteurs** (AI/SVG/PDF) et la **charte complète** ? | Indispensable avant toute maquette. |
 | D3 | **Logo négatif** | Valider une version du logo complet pour fond sombre (blanc + vert). | La faire produire par le designer de la marque. |
-| D4 | **Typographie** | Quelle police officielle ? Licence web/app ? | Le logotype est construit sur **Montserrat** : retenir Montserrat (piste 1), voir [`TYPOGRAPHIE.md`](TYPOGRAPHIE.md). |
+| D4 | **Typographie** | ✅ **Décidé le 21/12/2026** | **Montserrat seule (piste 1 « Signature »)**, voir [`TYPOGRAPHIE.md`](TYPOGRAPHIE.md) et [ADR 0001](adr/0001-typographie-montserrat.md). |
 | D5 | **Modèle économique** | SVOD seul, ou + TVOD (location) / AVOD (gratuit avec pub) ? | SVOD au lancement, architecture ouverte au TVOD. |
 | D6 | **Marchés de lancement** | Quels pays ? Quelles devises ? | Détermine paiements, droits, langues et conformité. |
 | D7 | **Paiements** | Quel(s) agrégateur(s) Mobile Money ? Compte marchand existant ? | 1 agrégateur couvrant les pays cibles + Stripe pour la diaspora. |

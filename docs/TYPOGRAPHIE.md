@@ -1,6 +1,6 @@
 # Yiroplay Movie — Proposition typographique
 
-> Statut : **proposition à valider** (décision D4 du cadrage) · 21/12/2026
+> Statut : ✅ **validé — Piste 1 « Signature » (Montserrat)** · décision D4 du cadrage · 21/12/2026 · voir [ADR 0001](adr/0001-typographie-montserrat.md)
 
 ## 1. Ce que dit le logo
 
