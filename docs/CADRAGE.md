@@ -1,6 +1,8 @@
 # Yiroplay Movie — Document de cadrage (phase 0)
 
 > Statut : **proposition à valider** · Date : 21/12/2026 · Aucune ligne de code applicatif à ce stade.
+>
+> ℹ️ Le cahier des charges v1.0 fixe d'abord une **démonstration Web** : les ajustements de périmètre et d'architecture sont décrits dans [`PHASE-1-ANALYSE.md` §4](PHASE-1-ANALYSE.md#4-ce-qui-change-par-rapport-au-cadrage-initial).
 
 Sommaire
 
