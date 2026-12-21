@@ -66,7 +66,7 @@ Conséquences : les boutons primaires verts porteront un **libellé noir** (ou b
 1. **Aucun fichier vectoriel** (SVG / AI / PDF / EPS) → indispensable pour un rendu net à toutes tailles, les favicons, l'icône d'app et l'animation du logo.
 2. **Pas de logo complet en version négative** (blanc + vert, ou tout blanc) : or une plateforme de streaming est à 95 % sur fond sombre. Le gris `#20201E` du mot « Play » disparaît sur noir. Seul le symbole existe en blanc.
 3. **Le logo ne contient pas le mot « Movie »** : il indique « YiroPlay / YIROPLAY ». À clarifier (voir §9).
-4. **Charte graphique non fournie** : pas de typographie officielle, de zone de protection, de taille minimale, de palette secondaire ni d'interdits.
+4. **Charte graphique non fournie** : pas de typographie officielle (l'analyse montre que le logotype est construit sur Montserrat, voir [`TYPOGRAPHIE.md`](TYPOGRAPHIE.md)), de zone de protection, de taille minimale, de palette secondaire ni d'interdits.
 5. **Marges d'artboard** : chaque PNG conserve sa page Illustrator (~9 % de marge, logo complet n'occupant que 37 % de la hauteur) et un format non carré (596×624). Il faut des exports **rognés** et des **carrés** pour icônes.
 6. **Noms de fichiers** non exploitables en code (espaces, « Plan de travail 1 », points).
 7. **Pas de déclinaisons techniques** : favicon (16/32/48), `apple-touch-icon` 180, icônes PWA 192/512 + *maskable*, icônes Android adaptatives, iOS 1024, image Open Graph 1200×630, écran de démarrage.
@@ -441,7 +441,7 @@ Chaque écran est à concevoir en **mobile, tablette et desktop**, avec ses éta
 | D1 | **Nom et logo** | Le logo dit « YiroPlay ». Faut-il un logo « Yiroplay **Movie** » (lockup) ou « Movie » est-il seulement un nom de service ? | Faire produire un lockup officiel par le designer ; sinon utiliser le logo actuel + « MOVIE » en baseline selon des règles écrites. |
 | D2 | **Fichiers source** | Pouvez-vous fournir les **vecteurs** (AI/SVG/PDF) et la **charte complète** ? | Indispensable avant toute maquette. |
 | D3 | **Logo négatif** | Valider une version du logo complet pour fond sombre (blanc + vert). | La faire produire par le designer de la marque. |
-| D4 | **Typographie** | Quelle police officielle ? Licence web/app ? | Si absente : proposer 2–3 polices géométriques cohérentes avec le logotype. |
+| D4 | **Typographie** | Quelle police officielle ? Licence web/app ? | Le logotype est construit sur **Montserrat** : retenir Montserrat (piste 1), voir [`TYPOGRAPHIE.md`](TYPOGRAPHIE.md). |
 | D5 | **Modèle économique** | SVOD seul, ou + TVOD (location) / AVOD (gratuit avec pub) ? | SVOD au lancement, architecture ouverte au TVOD. |
 | D6 | **Marchés de lancement** | Quels pays ? Quelles devises ? | Détermine paiements, droits, langues et conformité. |
 | D7 | **Paiements** | Quel(s) agrégateur(s) Mobile Money ? Compte marchand existant ? | 1 agrégateur couvrant les pays cibles + Stripe pour la diaspora. |
