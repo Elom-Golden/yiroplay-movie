@@ -9,7 +9,7 @@ ICONS = json.load(open(os.path.join(HERE, 'assets', 'icons.json')))
 def ic(name, cls='', style=''):
     """Icône Lucide en SVG inline."""
     st = f' style="{style}"' if style else ''
-    return f'<svg class="i {cls}" viewBox="0 0 24 24"{st}>{ICONS[name]}</svg>'
+    return f'<svg class="i i-{name} {cls}" viewBox="0 0 24 24"{st}>{ICONS[name]}</svg>'
 
 
 def play_ic(size=18, color='var(--ink)'):

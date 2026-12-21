@@ -532,3 +532,45 @@ def forgot_mob(step=1):
 def geo_desk():
     return (detail_desk(P('soweto'), 'geo', 'Sénégal')
             + f'<div class="toast wa abs" style="right:40px;top:120px;width:420px;z-index:30">{ic("globe")}<div><b>Indisponible au Sénégal</b><span>Les droits de diffusion de cette œuvre ne couvrent pas votre pays. Vous pouvez l’ajouter à Ma liste pour être prévenu.</span></div></div>')
+
+
+# ======================================================================= VARIANTES SMARTPHONE (prototype)
+def login_mob():
+    acc = [('user', 'Spectateur gratuit'), ('crown', 'Spectateur Premium'), ('clapperboard', 'Producteur'), ('shield-check', 'Administrateur')]
+    ac = ''.join(f'<div class="panel" style="padding:10px 12px;display:flex;gap:10px;align-items:center"><span class="ibtn" style="width:34px;height:34px">{ic(a)}</span><b style="flex:1;font-size:13.5px">{b}</b><span class="btn s xs">Entrer {ic("arrow-right")}</span></div>' for a, b in acc)
+    return (f'{mstatus()}{demo_bar(short=True)}<div style="padding:22px 22px 0"><img src="assets/logo-negatif.png" style="height:46px"><div style="font-size:12px;font-weight:600;letter-spacing:.5em;color:var(--green);margin:4px 0 0 92px">MOVIE</div>'
+            f'<div style="font-size:26px;font-weight:800;margin-top:22px">Connexion</div>'
+            f'<div style="display:flex;flex-direction:column;gap:12px;margin-top:16px"><div class="inp ph">{ic("mail")}E-mail ou téléphone</div><div class="inp ph">{ic("key-round")}Mot de passe</div>'
+            f'<span class="btn p blk">Se connecter</span><div style="text-align:center;font-size:12.5px;color:var(--t2)"><span class="lnk">Créer un compte</span> · <span class="lnk">Espace producteur</span> · <span class="lnk">Mot de passe oublié</span></div></div>'
+            f'<div style="text-align:center;margin:18px 0 10px"><span class="est">{ic("sparkles")} Comptes de démonstration</span></div><div style="display:flex;flex-direction:column;gap:8px">{ac}</div></div>')
+
+
+def plans_mob():
+    def pl(n, p, per, note, hl=False):
+        return (f'<div class="panel" style="padding:16px;display:flex;align-items:center;gap:12px;{"border-color:var(--orange);background:rgba(255,122,26,.1)" if hl else ""}">'
+                f'<span class="rad{" on" if hl else ""}"></span><div style="flex:1"><b>{n}</b><div style="font-size:11.5px;color:{"var(--green-l)" if note else "var(--t3)"}">{note or "Idéal pour essayer"}</div></div>'
+                f'<div style="text-align:right"><b style="font-size:20px">{p}</b><div style="font-size:11px;color:var(--t3)">FCFA / {per}</div></div></div>')
+    return (f'{mstatus()}{mtop(back=True, title="Premium", right="")}<div style="padding:6px 20px 0">'
+            f'<span class="bdg b-prem">Premium</span><div style="font-size:26px;font-weight:900;margin:10px 0 6px;line-height:1.1">Le cinéma africain, <span style="color:#5BD455;font-style:italic">sans interruption</span></div>'
+            f'<div style="display:flex;flex-direction:column;gap:6px;margin:14px 0">' + ''.join(f'<div style="display:flex;gap:8px;font-size:13px;color:var(--t2)">{ic("check", style="color:var(--green-l)")}{x}</div>' for x in ['Aucune publicité', 'Catalogue Premium et exclusivités', '−20 % sur les locations'])
+            + '</div><div style="display:flex;flex-direction:column;gap:10px">' + pl('Hebdomadaire', '500', 'semaine', '') + pl('Mensuelle', '1 500', 'mois', 'Économisez 30 %', True) + pl('Annuelle', '15 000', 'an', '2 mois offerts')
+            + f'</div><div style="text-align:center;margin-top:12px"><span class="est">{ic("info")} Prix de démonstration</span></div></div>'
+            f'<div class="abs" style="left:20px;right:20px;bottom:34px"><span class="btn p blk lg">Choisir mensuelle · 1 500 FCFA</span></div>')
+
+
+def explore_mob():
+    tiles = [('Togo', 132, '#FF9A3D'), ('Nigeria', 214, '#3AAA35'), ('Ghana', 46, '#F2C14E'), ('Côte d’Ivoire', 88, '#FF7A1A'), ('Sénégal', 71, '#7FD36B'), ('Cameroun', 64, '#6FD3E0'), ('Afrique du Sud', 39, '#8F84FF')]
+    tl = ''.join(f'<div class="panel" style="height:96px;padding:14px;position:relative;overflow:hidden"><div class="abs" style="right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:radial-gradient(circle,{c}66,transparent 70%)"></div><b style="font-size:16px;position:relative">{n}</b><div class="abs" style="left:14px;bottom:12px;font-size:11.5px;color:var(--t2)">{k} œuvres</div></div>' for n, k, c in tiles)
+    return (f'{mstatus()}{mtop()}<div class="abs" style="left:0;right:0;top:0;bottom:0">{motif(.04)}</div><div style="padding:8px 18px 0"><div class="kicker" style="font-size:10px">Explorer l’Afrique</div><div style="font-size:26px;font-weight:900;margin:6px 0 14px">Un continent, <span style="color:#5BD455;font-style:italic">mille récits</span></div>'
+            f'<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">{tl}</div><div class="h-sec" style="margin-top:18px">Par langue</div><div style="display:flex;flex-wrap:wrap;gap:7px">'
+            + ''.join(f'<span class="chip" style="height:30px;font-size:12px">{l}</span>' for l in ['Éwé', 'Mina', 'Yoruba', 'Twi', 'Wolof', 'Bambara', 'Haoussa', 'Zoulou']) + f'</div></div>{mtab("Explorer")}')
+
+
+def rent_mob():
+    w = P('douala')
+    return (detail_mob(w, 'need_loc') + f'<div class="scrim"></div><div class="sheet abs" style="left:0;right:0;bottom:0;height:520px;z-index:50"><div class="grab"></div><div style="padding:18px 22px">'
+            f'<div style="display:flex;gap:14px">{poster(w, 84, badges=False, title=False)}<div><div class="kicker" style="font-size:10px">Location</div><b style="font-size:19px;display:block;margin:6px 0">Douala Connexion</b>'
+            f'<div style="font-size:12px;color:var(--t2);line-height:1.6">30 jours pour commencer<br>48 h dès le premier lancement</div></div></div>'
+            f'<div class="panel" style="padding:14px;margin:18px 0;font-size:13px;color:var(--t2);line-height:1.9"><div style="display:flex"><span>Prix</span><span style="margin-left:auto;text-decoration:line-through">1 000 FCFA</span></div>'
+            f'<div style="display:flex"><span>Réduction Premium −20 %</span><b style="margin-left:auto;color:var(--green-l)">−200 FCFA</b></div><div style="display:flex;font-size:15px"><b style="color:var(--t1)">Total</b><b style="margin-left:auto;color:var(--t1)">800 FCFA</b></div></div>'
+            f'<span class="btn l blk lg">{ic("ticket")} Louer pour 800 FCFA</span><span class="btn t blk" style="margin-top:6px">Annuler</span></div></div>')

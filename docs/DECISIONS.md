@@ -99,7 +99,7 @@ Pays de la démo : Togo, Nigeria, Ghana, Côte d'Ivoire, Sénégal, Cameroun, Af
 |---|---|---|
 | Q39 | Pas de Figma : **PDF professionnel + prototype interactif + ressources et composants**. | ✅ |
 | Q40 | ✅ **PDF v1 livré le 21/12** : [`maquette/Yiroplay-Movie-Presentation-v1.pdf`](maquette/Yiroplay-Movie-Presentation-v1.pdf) (98 pages). PDF **16:9, en français**, couvrant les trois espaces, variantes smartphone / tablette / ordinateur des écrans majeurs, écrans secondaires, formulaires, modales, menus, états, notifications, parcours, composants. ~30 écrans comme base, sans limite artificielle. | 🟡 organisation proposée |
-| Q41 | Prototype **hébergé** (prévisualisation Vercel) **et** conservé dans le dépôt. | ✅ |
+| Q41 | Prototype **hébergé** (prévisualisation Vercel) **et** conservé dans le dépôt. ✅ **Prototype v1 livré le 21/12** : [`design/prototype`](../design/prototype) (57 écrans) — hébergement Vercel à activer par Yiroplay. | ✅ |
 | Q42 | Choix de l'approche Android reporté à la phase mobile (comparaison des trois approches à présenter). | ⏳ |
 
 ## I. Production
