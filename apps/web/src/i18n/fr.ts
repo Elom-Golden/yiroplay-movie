@@ -35,8 +35,9 @@ export const fr = {
   auth: {
     loginTitle: 'Connexion', loginSub: 'Heureux de vous revoir.', demoAccounts: 'Comptes de démonstration', enter: 'Entrer',
     signupTitle: 'Créer un compte', signupSub: 'Gratuit, sans carte bancaire.', name: 'Prénom', email: 'Adresse e-mail', password: 'Mot de passe',
-    signupCta: 'Créer mon compte', noRealData: 'Démonstration : n’utilisez pas de données personnelles réelles. Rien n’est envoyé ni conservé hors de votre navigateur.',
-    simulatedLogin: 'Connexion simulée : choisissez un compte de démonstration ci-dessous.',
+    signupCta: 'Créer mon compte', noRealData: 'Démonstration : utilisez une adresse fictive (ex. awa@exemple.tg) et un mot de passe inventé. Aucun e-mail n’est envoyé ; le compte est supprimé à la réinitialisation de la démo.',
+    simulatedLogin: 'Choisissez un compte de démonstration, ou connectez-vous plus bas avec un compte créé sur cette démo, depuis n’importe quel appareil.',
+    ownAccount: 'Compte créé sur la démo', loginCta: 'Se connecter', producerSignupTitle: 'Créer un compte producteur', producerSignupSub: 'Étape 1 sur 2 : votre compte. Vous présenterez ensuite votre société ; l’administration valide chaque producteur.',
   },
   myList: { title: 'Ma liste', empty: 'Votre liste est vide', emptyHint: 'Ajoutez des films et des séries pour les retrouver ici.', explore: 'Explorer le catalogue' },
   footer: { prototype: 'Démonstration — aucun service réel', legal: 'Contenus fictifs à des fins de démonstration.' },

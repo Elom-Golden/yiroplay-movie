@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { Suspense } from 'react';
-import { ChevronRight, Crown, History, Languages, LogOut, Settings, ShieldCheck, Ticket } from 'lucide-react';
+import { ChevronRight, Clapperboard, Cloud, Crown, History, Languages, LogOut, Settings, ShieldCheck, Ticket } from 'lucide-react';
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { io } from 'next/cache';
@@ -34,6 +34,9 @@ async function Account() {
     [Languages, 'Langues', 'Interface : français · audio préféré : VO', '/compte'],
     [Settings, 'Lecture et données', 'Qualité automatique', '/compte'],
     [ShieldCheck, 'Confidentialité', 'Démonstration : aucune donnée réelle', '/compte'],
+    s.role === 'admin' ? [ShieldCheck, 'Administration', 'Validation, catalogue, producteurs', '/admin']
+      : s.role === 'producer' ? [Clapperboard, 'Espace producteur', 'Mes productions, statistiques et revenus', '/pro']
+      : [Clapperboard, 'Devenir producteur', s.producerId ? 'Suivre ma demande' : 'Publier vos œuvres sur Yiroplay Movie', '/pro/candidature'],
   ];
   return (
     <>
@@ -41,6 +44,7 @@ async function Account() {
         <span className="flex size-16 items-center justify-center rounded-full bg-[linear-gradient(135deg,#FF9A3D,#6B1F3A)] text-xl font-extrabold">{initials}</span>
         <div><h1 className="text-2xl font-extrabold">{s.name}</h1><p className="text-[13px] text-taupe">{s.email}</p></div>
       </div>
+      <p className="mt-4 flex items-center gap-2 text-[12.5px] text-sand"><Cloud className="size-4 text-green-text" aria-hidden="true" />{s.isDemo ? 'Compte de démonstration partagé : Ma liste et la progression sont les mêmes sur tous les appareils.' : 'Ma liste, la progression et les réactions vous suivent sur tous vos appareils.'}</p>
       {sub && <div className="mt-5 flex items-center gap-3 rounded-panel border border-green/35 bg-[linear-gradient(90deg,rgba(58,170,53,.16),rgba(58,170,53,.04))] px-4 py-3.5"><Badge className="bg-green text-ink">Premium</Badge><span className="text-[13px] text-sand">Sans publicité · HD · Exclusivités · −20 % sur les locations</span></div>}
       <ul className="mt-4 divide-y divide-line">
         {rows.map(([Icon, label, sub2, href]) => (

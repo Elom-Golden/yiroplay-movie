@@ -4,7 +4,7 @@ import { Subtitles, Volume2 } from 'lucide-react';
 import type { Metadata } from 'next';
 import { WORKS } from '@/data/catalog';
 import { COUNTRIES, TYPE_LABEL } from '@/data/reference';
-import { getWork, listWorks, personById, producerById } from '@/services/catalog';
+import { creditName, getProducer, getWork, listWorks } from '@/services/catalog';
 import { PosterCard, Row } from '@/ui/cards';
 import { AccessBadge, LabelBadge, PosterArt, SplitTitle } from '@/ui/primitives';
 import { WorkActions } from '@/ui/work-actions';
@@ -22,12 +22,17 @@ export async function generateMetadata(props: PageProps<'/oeuvre/[slug]'>): Prom
 
 const ROLE: Record<string, string> = { realisation: 'Réalisation', interpretation: 'Rôle principal', production: 'Production', scenario: 'Scénario' };
 
-export default async function WorkPage(props: PageProps<'/oeuvre/[slug]'>) {
-  const { slug } = await props.params;
+export default function WorkPage(props: PageProps<'/oeuvre/[slug]'>) {
+  // Fiches pré-calculées pour le catalogue de référence ; rendues à la demande pour les œuvres publiées pendant la démo.
+  return <Suspense fallback={<div className="h-[70vh] animate-pulse bg-white/3" />}><WorkContent params={props.params} /></Suspense>;
+}
+
+async function WorkContent({ params }: { params: PageProps<'/oeuvre/[slug]'>['params'] }) {
+  const { slug } = await params;
   const work = await getWork(slug);
   if (!work) notFound();
   const similar = (await listWorks({ genre: work.genres[0] })).filter((w) => w.id !== work.id).slice(0, 10);
-  const producer = producerById(work.producerId);
+  const producer = await getProducer(work.producerId);
   const info: [string, string][] = [
     [t.detail.country, COUNTRIES[work.country].name],
     [t.detail.year, String(work.year)],
@@ -99,12 +104,12 @@ export default async function WorkPage(props: PageProps<'/oeuvre/[slug]'>) {
           <h2 className="mb-5 text-lg font-bold">{t.detail.team}</h2>
           <ul className="grid grid-cols-2 gap-4">
             {work.credits.map((c) => {
-              const p = personById(c.personId);
-              const initials = (p?.name ?? '?').split(' ').map((x) => x[0]).join('').slice(0, 2);
+              const name = creditName(work, c.personId) ?? '—';
+              const initials = name.split(' ').map((x) => x[0]).join('').slice(0, 2);
               return (
                 <li key={c.personId + c.role} className="flex items-center gap-3">
                   <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(135deg,#FF9A3D,#6B1F3A)] text-sm font-extrabold">{initials}</span>
-                  <span><b className="block text-[13.5px]">{p?.name}</b><span className="text-[11.5px] text-taupe">{ROLE[c.role]}</span></span>
+                  <span><b className="block text-[13.5px]">{name}</b><span className="text-[11.5px] text-taupe">{ROLE[c.role]}</span></span>
                 </li>
               );
             })}

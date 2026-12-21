@@ -26,6 +26,14 @@ export function defaultRentalTerms(tier: keyof typeof RENTAL_TIERS): RentalTerms
   return { price: { amount: RENTAL_TIERS[tier], currency: 'XOF' }, startWindowDays: 30, accessHours: 48, premiumDiscountPct: 20 };
 }
 
+export type RentalPrice = (typeof RENTAL_TIERS)[keyof typeof RENTAL_TIERS];
+export const RENTAL_PRICES: RentalPrice[] = [500, 1000, 1500];
+
+/** Conditions de location pour un prix donné (500, 1 000 ou 1 500 FCFA). */
+export function rentalTermsForPrice(amount: RentalPrice): RentalTerms {
+  return { price: { amount, currency: 'XOF' }, startWindowDays: 30, accessHours: 48, premiumDiscountPct: 20 };
+}
+
 const SYMBOL: Record<Money['currency'], string> = { XOF: 'FCFA', XAF: 'FCFA', NGN: '₦', GHS: 'GH₵', ZAR: 'R', EUR: '€', USD: '$' };
 
 /** « 1 500 FCFA » — espace insécable, sans décimales pour le franc CFA. */

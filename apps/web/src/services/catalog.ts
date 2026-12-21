@@ -1,12 +1,21 @@
 /**
- * Service catalogue — interface stable, implémentation actuelle : données de démonstration en mémoire.
- * L'implémentation Supabase respectera la même interface (phase 3, sprint « données partagées »).
+ * Service catalogue.
+ * Source : catalogue fictif de référence (48 œuvres, src/data/catalog.ts)
+ *        + productions soumises par les producteurs et PUBLIÉES par l'administration (base partagée)
+ *        + réglages de l'administration (mode d'accès, prix de location, masquage).
+ * Mis en cache (étiquette « catalog ») et invalidé dès qu'un administrateur modifie le catalogue.
  */
-import { cacheLife } from 'next/cache';
+import { cacheLife, cacheTag } from 'next/cache';
 import type { AccessMode, CountryCode, Person, Work, WorkType } from '@/domain/types';
 import { isVisibleToViewers } from '@/domain/production';
+import { rentalTermsForPrice, type RentalPrice } from '@/domain/pricing';
+import { submissionToWork, type SubmissionData } from '@/domain/submission';
 import { PEOPLE, PRODUCERS, WORKS } from '@/data/catalog';
 import { COUNTRIES } from '@/data/reference';
+import { db, eq } from './db';
+
+export const CATALOG_TAG = 'catalog';
+const STATIC_IDS = new Set(WORKS.map((w) => w.id));
 
 export interface CatalogFilter {
   type?: WorkType;
@@ -20,12 +29,72 @@ export interface CatalogFilter {
   sort?: 'popularity' | 'recent' | 'title';
 }
 
-const visible = () => WORKS.filter((w) => isVisibleToViewers(w.status));
+export interface CatalogOverride { work_id: string; access: AccessMode | null; rental_price: RentalPrice | null; hidden: boolean; updated_at: string; updated_by: string | null }
+export interface ProducerInfo { id: string; name: string; city: string }
+
+interface Dataset {
+  works: Work[];          // visibles des spectateurs
+  hidden: string[];       // œuvres masquées par l'administration
+  people: Person[];       // personnes citées par les productions publiées
+  producers: ProducerInfo[];
+}
+
+/** Applique un réglage de l'administration à une œuvre. */
+export function applyOverride(w: Work, o: CatalogOverride | undefined): Work {
+  if (!o) return w;
+  const access = o.access ?? w.access;
+  const needsRental = access === 'rental' || access === 'premium_or_rental';
+  const price = o.rental_price ?? (w.rental?.price.amount as RentalPrice | undefined) ?? 1000;
+  return { ...w, access, rental: needsRental ? rentalTermsForPrice(price) : undefined };
+}
+
+async function dataset(): Promise<Dataset> {
+  'use cache';
+  cacheTag(CATALOG_TAG);
+  try {
+    const [overrides, published, producers] = await Promise.all([
+      db.select<CatalogOverride>('catalog_overrides'),
+      db.select<{ id: string; slug: string; producer_id: string; published_at: string; data: SubmissionData }>('productions', { status: eq('published'), select: 'id,slug,producer_id,published_at,data' }),
+      db.select<ProducerInfo>('producers', { status: eq('approved'), select: 'id,name,city' }),
+    ]);
+    cacheLife('hours');
+    const byId = new Map(overrides.map((o) => [o.work_id, o]));
+    const people: Person[] = [];
+    const fromProducers = published.map((p) => {
+      const r = submissionToWork({ id: p.id, slug: p.slug, producerId: p.producer_id, publishedAt: p.published_at, data: p.data });
+      people.push(...r.people);
+      return r.work;
+    });
+    const all = [...fromProducers, ...WORKS.filter((w) => isVisibleToViewers(w.status))].map((w) => applyOverride(w, byId.get(w.id)));
+    return {
+      works: all.filter((w) => !byId.get(w.id)?.hidden),
+      hidden: overrides.filter((o) => o.hidden).map((o) => o.work_id),
+      people,
+      producers,
+    };
+  } catch (e) {
+    // Base indisponible : le catalogue de référence reste consultable (et le cache expire vite).
+    console.error('[catalogue] base indisponible, catalogue de référence seul :', (e as Error).message);
+    cacheLife('seconds');
+    return { works: WORKS.filter((w) => isVisibleToViewers(w.status)), hidden: [], people: [], producers: [...PRODUCERS] };
+  }
+}
+
+/** Toutes les œuvres (y compris masquées) pour l'administration, avec leur réglage éventuel. */
+export async function adminCatalog(): Promise<{ work: Work; hidden: boolean; override?: CatalogOverride }[]> {
+  const [overrides, ds] = await Promise.all([db.select<CatalogOverride>('catalog_overrides'), dataset()]);
+  const byId = new Map(overrides.map((o) => [o.work_id, o]));
+  const visible = new Set(ds.works.map((w) => w.id));
+  const base = [...ds.works, ...WORKS.filter((w) => !visible.has(w.id)).map((w) => applyOverride(w, byId.get(w.id)))];
+  return base.map((work) => ({ work, hidden: !!byId.get(work.id)?.hidden, override: byId.get(work.id) }));
+}
 
 export async function listWorks(filter: CatalogFilter = {}): Promise<Work[]> {
   'use cache';
+  cacheTag(CATALOG_TAG);
   cacheLife('hours');
-  let out = visible().filter((w) =>
+  const { works } = await dataset();
+  const out = works.filter((w) =>
     (!filter.type || w.type === filter.type) &&
     (!filter.country || w.country === filter.country) &&
     (!filter.genre || w.genres.includes(filter.genre)) &&
@@ -36,29 +105,40 @@ export async function listWorks(filter: CatalogFilter = {}): Promise<Work[]> {
     (!filter.label || w.labels.includes(filter.label)),
   );
   const sort = filter.sort ?? 'popularity';
-  out = [...out].sort((a, b) =>
-    sort === 'title' ? a.title.localeCompare(b.title, 'fr') : sort === 'recent' ? b.year - a.year || b.publishedAt.localeCompare(a.publishedAt) : b.popularity - a.popularity,
+  // « Récents » : les productions publiées pendant la démonstration passent en tête.
+  const fresh = (w: Work) => Number(!STATIC_IDS.has(w.id));
+  return [...out].sort((a, b) =>
+    sort === 'title' ? a.title.localeCompare(b.title, 'fr')
+      : sort === 'recent' ? fresh(b) - fresh(a) || b.year - a.year || b.publishedAt.localeCompare(a.publishedAt)
+      : b.popularity - a.popularity,
   );
-  return out;
 }
 
 export async function getWork(slug: string): Promise<Work | null> {
   'use cache';
+  cacheTag(CATALOG_TAG);
   cacheLife('hours');
-  return visible().find((w) => w.slug === slug || w.id === slug) ?? null;
+  const { works } = await dataset();
+  return works.find((w) => w.slug === slug || w.id === slug) ?? null;
 }
 
 export async function getWorksByIds(ids: string[]): Promise<Work[]> {
-  const all = visible();
-  return ids.map((id) => all.find((w) => w.id === id)).filter((w): w is Work => !!w);
+  const { works } = await dataset();
+  return ids.map((id) => works.find((w) => w.id === id)).filter((w): w is Work => !!w);
 }
 
 export function personById(id: string): Person | undefined {
   return PEOPLE.find((p) => p.id === id);
 }
 
-export function producerById(id: string) {
-  return PRODUCERS.find((p) => p.id === id);
+/** Nom d'une personne du générique d'une œuvre (catalogue de référence ou fiche soumise). */
+export function creditName(work: Work, personId: string): string | undefined {
+  return personById(personId)?.name ?? work.creditNames?.[personId];
+}
+
+export async function getProducer(id: string): Promise<ProducerInfo | undefined> {
+  const { producers } = await dataset();
+  return producers.find((p) => p.id === id) ?? PRODUCERS.find((p) => p.id === id);
 }
 
 export interface SearchResults {
@@ -72,16 +152,19 @@ const norm = (s: string) => s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').
 /** Recherche par titre, personne (acteur, réalisateur), producteur, pays, genre, langue (CdC 5.3). */
 export async function search(q: string): Promise<SearchResults> {
   'use cache';
+  cacheTag(CATALOG_TAG);
   cacheLife('hours');
   const n = norm(q.trim());
   if (n.length < 2) return { works: [], people: [], countries: [] };
-  const all = visible();
-  const people = PEOPLE.filter((p) => norm(p.name).includes(n)).map((p) => ({ ...p, works: all.filter((w) => w.credits.some((c) => c.personId === p.id)).length }));
+  const ds = await dataset();
+  const all = ds.works;
+  const producerName = new Map(ds.producers.map((p) => [p.id, p.name]));
+  const people = [...PEOPLE, ...ds.people].filter((p) => norm(p.name).includes(n)).map((p) => ({ ...p, works: all.filter((w) => w.credits.some((c) => c.personId === p.id)).length }));
   const peopleIds = new Set(people.map((p) => p.id));
   const works = all.filter((w) =>
     norm(w.title).includes(n) ||
     w.credits.some((c) => peopleIds.has(c.personId)) ||
-    norm(producerById(w.producerId)?.name ?? '').includes(n) ||
+    norm(producerName.get(w.producerId) ?? '').includes(n) ||
     norm(COUNTRIES[w.country].name).includes(n) ||
     w.genres.some((g) => norm(g).includes(n)) ||
     w.audioLanguages.some((l) => norm(l).includes(n)),

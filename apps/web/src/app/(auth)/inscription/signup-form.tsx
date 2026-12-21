@@ -6,7 +6,7 @@ import { signupDemo } from '@/app/actions';
 import { t } from '@/i18n/fr';
 import { Button, cn } from '@/ui/primitives';
 
-export function SignupForm({ next }: { next: string }) {
+export function SignupForm({ next, producer = false }: { next: string; producer?: boolean }) {
   const [state, action, pending] = useActionState(signupDemo, null);
   const field = (name: 'name' | 'email' | 'password', label: string, type: string, auto: string) => {
     const err = state?.errors[name];
@@ -22,9 +22,11 @@ export function SignupForm({ next }: { next: string }) {
   };
   return (
     <form action={action} noValidate>
-      <h1 className="text-3xl font-extrabold">{t.auth.signupTitle}</h1>
-      <p className="mt-1.5 text-sand">{t.auth.signupSub}</p>
+      <h1 className="text-3xl font-extrabold">{producer ? t.auth.producerSignupTitle : t.auth.signupTitle}</h1>
+      <p className="mt-1.5 text-sand">{producer ? t.auth.producerSignupSub : t.auth.signupSub}</p>
       <input type="hidden" name="next" value={next} />
+      {producer && <input type="hidden" name="producteur" value="1" />}
+      {state?.errors.form && <p role="alert" className="mt-4 flex items-center gap-1.5 rounded-xl border border-danger/40 bg-danger/8 p-3 text-[13px] text-danger-text"><CircleAlert className="size-4" />{state.errors.form}</p>}
       <div className="mt-7 flex flex-col gap-4">
         {field('name', t.auth.name, 'text', 'given-name')}
         {field('email', t.auth.email, 'email', 'email')}

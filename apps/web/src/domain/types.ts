@@ -77,6 +77,8 @@ export interface Work {
   /** Territoires où la diffusion est autorisée ; « WORLD » = partout. */
   territories: CountryCode[];
   credits: Credit[];
+  /** Noms des personnes propres à l'œuvre (productions soumises par un producteur). */
+  creditNames?: Record<string, string>;
   producerId: string;
   seasons?: Season[];
   /** Palette de l'affiche provisoire : [clair, moyen (ambiance), sombre]. */

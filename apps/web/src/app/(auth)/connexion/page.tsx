@@ -6,6 +6,7 @@ import { loginDemo } from '@/app/actions';
 import { DEMO_ACCOUNTS } from '@/services/session';
 import { t } from '@/i18n/fr';
 import { AuthVisual } from '../auth-visual';
+import { PasswordForm } from './password-form';
 
 export const metadata: Metadata = { title: 'Connexion' };
 
@@ -25,8 +26,16 @@ export default function LoginPage(props: PageProps<'/connexion'>) {
           <span className="h-px flex-1 bg-line" />
         </div>
         <Suspense fallback={<Accounts next="" />}><AccountsWithNext searchParams={props.searchParams} /></Suspense>
+        <div className="my-6 flex items-center gap-3">
+          <span className="h-px flex-1 bg-line" />
+          <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-taupe">{t.auth.ownAccount}</span>
+          <span className="h-px flex-1 bg-line" />
+        </div>
+        <Suspense fallback={<PasswordForm next="" />}><PasswordWithNext searchParams={props.searchParams} /></Suspense>
         <p className="mt-7 text-center text-[13px] text-sand">
           Pas encore de compte ? <Link href="/inscription" className="font-semibold text-amber underline underline-offset-4">Créer un compte</Link>
+          <span className="mx-2 text-taupe">·</span>
+          <Link href="/inscription?producteur=1" className="font-semibold text-ivory underline underline-offset-4">Espace producteur</Link>
         </p>
       </div>
     </div>
@@ -36,6 +45,11 @@ export default function LoginPage(props: PageProps<'/connexion'>) {
 async function AccountsWithNext({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const n = (await searchParams).suite;
   return <Accounts next={typeof n === 'string' ? n : ''} />;
+}
+
+async function PasswordWithNext({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const n = (await searchParams).suite;
+  return <PasswordForm next={typeof n === 'string' ? n : ''} />;
 }
 
 function Accounts({ next }: { next: string }) {

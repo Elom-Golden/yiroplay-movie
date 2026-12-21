@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { ChevronRight } from 'lucide-react';
 import type { Work } from '@/domain/types';
 import { COUNTRIES, TYPE_LABEL } from '@/data/reference';
-import { personById } from '@/services/catalog';
+import { creditName } from '@/services/catalog';
 import { AccessBadge, LabelBadge, PlayIcon, PosterArt, cn } from './primitives';
 import { t } from '@/i18n/fr';
 
@@ -28,7 +28,7 @@ export function PosterCard({ work, size = 'md', priority }: { work: Work; size?:
       <div className="absolute inset-x-3 bottom-3 z-10">
         <div className="mb-1.5 text-[9px] font-light uppercase tracking-[0.3em] text-white/70">{COUNTRIES[work.country].name}</div>
         <div className="text-[15px] font-extrabold leading-[1.05] tracking-tight sm:text-[17px]">{work.title}</div>
-        {director && size !== 'sm' && <div className="mt-1.5 hidden truncate text-[7px] uppercase tracking-[0.14em] text-white/45 sm:block">Un film de {personById(director.personId)?.name}</div>}
+        {director && creditName(work, director.personId) && size !== 'sm' && <div className="mt-1.5 hidden truncate text-[7px] uppercase tracking-[0.14em] text-white/45 sm:block">Un film de {creditName(work, director.personId)}</div>}
       </div>
       <div className="pointer-events-none absolute inset-0 rounded-card ring-0 ring-ember transition group-hover:ring-3" />
     </Link>

@@ -17,6 +17,6 @@ export default function SignupPage(props: PageProps<'/inscription'>) {
 }
 
 async function WithNext({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const n = (await searchParams).suite;
-  return <SignupForm next={typeof n === 'string' ? n : ''} />;
+  const sp = await searchParams;
+  return <SignupForm next={typeof sp.suite === 'string' ? sp.suite : ''} producer={sp.producteur === '1'} />;
 }
