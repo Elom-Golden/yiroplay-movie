@@ -1,6 +1,6 @@
 # Yiroplay Movie — Propositions avant la conception (phase 2)
 
-> 21/12/2026 · Statut : **à examiner** · La production définitive du PDF n'est **pas** commencée.
+> 21/12/2026 · Statut : **piste 3 soumise à validation** · La production définitive du PDF n'est **pas** commencée.
 > Décisions de référence : [`DECISIONS.md`](DECISIONS.md).
 
 Sommaire
@@ -101,7 +101,26 @@ Les deux pistes partagent le logo, Montserrat, le vert identitaire et l'orange d
 - **Mouvement** : fondus de couleur, parallaxe légère.
 - *Forces* : répond à votre demande de « profondeur, couleurs et vie », plus mémorable, très « africain contemporain » sans folklore. *Risques* : plus exigeante en performances (flous, dégradés) — à doser sur smartphone d'entrée de gamme ; plus forte dépendance à la qualité des affiches.
 
-**Recommandation** : **Piste 2 comme base, avec la rigueur typographique et la grille de la piste 1.** Elle répond le mieux à votre exigence d'une interface « non uniformément noire » ; les effets coûteux (flou de verre) seront désactivés automatiquement sur les appareils modestes et si l'utilisateur réduit les animations.
+### Piste 3 — « Crépuscule doux » · chaleureuse, vivante, apaisée *(ajoutée le 21/12 suite à vos retours)*
+
+![Piste 3](brand/propositions/piste-3-crepuscule-doux.png)
+
+Vos retours : la piste 2 est préférée (motif de marque, barre de menu bien visible), mais l'orange est trop prononcé. La piste 3 garde **toute la structure de la piste 2** et change :
+
+| | Piste 2 | Piste 3 |
+|---|---|---|
+| Orange principal | Braise `#FF7A1A` (saturation 100 %) | **Braise douce `#E8843F`** (79 %) — texte noir 7,1:1 |
+| Orange clair | Ambre `#FF9A3D` | **Ambre `#F2A66B`** — survol, texte d'accent (9,3:1 sur fond) |
+| Orange profond | Terre cuite `#C2410C` | **Cuivre `#9A4A1C`** — bouton « Louer », texte blanc 6,2:1 |
+| Halo des boutons | Fort | Discret |
+| Badge « Location » | Aplat orange | **Teinte légère** (fond orange à 14 %, contour, texte ambre) |
+| Fonds | Nuit indigo `#0F0D16` | **Café nuit `#15110E`**, surfaces `#2A221B` |
+| Ambiance du héros | Orange et magenta saturés | Ambres poudrés, plus proches d'une lumière d'Harmattan |
+| Textes | `#FBF7F0` / `#C9C1B6` / `#9A9186` | `#F6EFE6` (16,5:1) / `#CDBFAF` (10,4:1) / `#9E8F7F` (6,0:1) |
+
+Règle d'usage : l'orange **en aplat uniquement sur l'action principale** de chaque écran ; partout ailleurs en contour, teinte légère ou texte. Le vert reste la couleur identitaire (Premium, progression, mots signature), comme dans votre référence où chaque couleur a un rôle unique.
+
+*Recommandation initiale (avant vos retours)* : **Piste 2 comme base, avec la rigueur typographique et la grille de la piste 1.** Elle répond le mieux à votre exigence d'une interface « non uniformément noire » ; les effets coûteux (flou de verre) seront désactivés automatiquement sur les appareils modestes et si l'utilisateur réduit les animations.
 
 ---
 
@@ -275,3 +294,12 @@ Les tarifs sont donnés à titre indicatif d'après les pages publiques des four
 | R10 | Validez-vous **Supabase** (offre gratuite) pour la persistance partagée ? | Oui |
 
 Dès réception de vos réponses et de votre **accord explicite**, je lancerai la conception complète (PDF puis prototype).
+
+---
+
+## 11. Retours du 21/12/2026
+
+- **Direction** : piste 2 préférée (motif, barre de menu) avec un orange moins intense → **piste 3 « Crépuscule doux » proposée** (§3), à valider avant le PDF.
+- **Signature « MOVIE »** : les trois compositions sont **validées** pour leurs usages respectifs (latérale, souscrite, compacte).
+- **Icône d'application** : **symbole sur fond sombre** retenu.
+- **Points à traiter au démarrage de la phase 3** (accès fournis par Yiroplay à ce moment) : offre Vercel (usage commercial), comptes Supabase et Vercel, visuels des affiches (option A/B/C du §7.2).

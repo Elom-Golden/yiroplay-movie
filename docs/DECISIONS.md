@@ -8,14 +8,14 @@
 | # | Décision | Statut |
 |---|---|---|
 | Q1 | Sur fond sombre : **symbole officiel blanc + mot-symbole en blanc**, sans déformation. Logo officiel à privilégier sur fonds adaptés. Toute variante absente des ressources est **soumise avant usage définitif**. | 🟡 variante négative proposée |
-| Q2 | Le produit s'appelle **Yiroplay Movie** ; Yiroplay est la marque mère (multi-services). Démo : logo officiel YiroPlay + « MOVIE » en signature secondaire. | 🟡 3 compositions proposées |
+| Q2 | Le produit s'appelle **Yiroplay Movie** ; Yiroplay est la marque mère (multi-services). Démo : logo officiel YiroPlay + « MOVIE » en signature secondaire. **Compositions validées le 21/12** : latérale (en-têtes, connexion, documents), souscrite (accueil, démarrage, promotion), compacte (navigation smartphone). **Icône : symbole sur fond sombre.** | ✅ |
 | Q3 | Le dépôt ne contient **que des PNG et JPG** (aucun SVG, AI ou PDF). Originaux conservés ; aucune vectorisation définitive sans présentation préalable. | ✅ |
 | Q4 | Copies renommées / optimisées autorisées, **originaux conservés intégralement**. | ✅ |
 | Q5 | **Vert = identité** (signature, progression, états positifs) · **Orange = action** (actions principales, interactions, sélections, mises en évidence). L'orange participe à la personnalité sans remplacer le vert. | ✅ |
-| Q6 | Dominante sombre **sans proportion imposée** ; refus des interfaces plates et monotones : nuances de noir, gris, surfaces contrastées, visuels, espaces lumineux. 2 à 3 nuances d'orange à proposer. | 🟡 nuances proposées |
+| Q6 | Dominante sombre **sans proportion imposée** ; refus des interfaces plates et monotones : nuances de noir, gris, surfaces contrastées, visuels, espaces lumineux. Orange de la piste 2 jugé **trop prononcé** → nuances adoucies proposées (piste 3). | 🟡 piste 3 à valider |
 | Q7 | Couleur du texte sur bouton choisie **selon le contraste mesuré** (noir ou blanc). Aucune information portée par la seule couleur. | ✅ |
 | Q8 | Identité originale ; inspiration des standards de qualité (composition, navigation, affiches, animations) sans reproduction. **Deux directions artistiques** à proposer. | 🟡 2 pistes proposées |
-| Q9 | « Salle obscure » comme point de départ, éléments de marque **subtils** ; une piste avec **plus de profondeur, de couleur et de vie**. | 🟡 |
+| Q9 | « Salle obscure » comme point de départ, éléments de marque **subtils** ; une piste avec **plus de profondeur, de couleur et de vie**. **Piste 2 préférée** (motif, barre de menu visible) → piste 3 « Crépuscule doux » proposée. | 🟡 piste 3 à valider |
 | Q10 | **Interface sombre pour les trois espaces** ; mode clair possible plus tard (architecture prête). | ✅ |
 
 ## B. Modèle économique et règles d'accès
