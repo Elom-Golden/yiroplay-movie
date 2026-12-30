@@ -10,7 +10,8 @@ export default function SignupPage(props: PageProps<'/inscription'>) {
     <div className="grid min-h-[calc(100dvh-28px)] lg:grid-cols-[1fr_1fr]">
       <AuthVisual />
       <div className="mx-auto flex w-full max-w-[480px] flex-col justify-center px-5 py-10 sm:px-8">
-        <Suspense fallback={<SignupForm next="" />}><WithNext searchParams={props.searchParams} /></Suspense>
+        {/* inactif jusqu’à l’arrivée du vrai formulaire : sinon une saisie rapide serait perdue, avec la page de retour */}
+        <Suspense fallback={<fieldset disabled aria-busy="true" className="min-w-0"><SignupForm next="" /></fieldset>}><WithNext searchParams={props.searchParams} /></Suspense>
       </div>
     </div>
   );

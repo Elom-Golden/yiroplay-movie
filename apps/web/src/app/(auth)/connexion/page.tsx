@@ -25,13 +25,14 @@ export default function LoginPage(props: PageProps<'/connexion'>) {
           <span className="inline-flex items-center gap-1.5 rounded-badge border border-dashed border-amber/50 bg-amber/10 px-2 py-1 text-[10.5px] font-bold uppercase tracking-[0.08em] text-amber"><Sparkles className="size-3" />{t.auth.demoAccounts}</span>
           <span className="h-px flex-1 bg-line" />
         </div>
-        <Suspense fallback={<Accounts next="" />}><AccountsWithNext searchParams={props.searchParams} /></Suspense>
+        {/* inactif jusqu’à l’arrivée du vrai formulaire : sinon une saisie rapide serait perdue, avec la page de retour */}
+        <Suspense fallback={<fieldset disabled aria-busy="true" className="min-w-0"><Accounts next="" /></fieldset>}><AccountsWithNext searchParams={props.searchParams} /></Suspense>
         <div className="my-6 flex items-center gap-3">
           <span className="h-px flex-1 bg-line" />
           <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-taupe">{t.auth.ownAccount}</span>
           <span className="h-px flex-1 bg-line" />
         </div>
-        <Suspense fallback={<PasswordForm next="" />}><PasswordWithNext searchParams={props.searchParams} /></Suspense>
+        <Suspense fallback={<fieldset disabled aria-busy="true" className="min-w-0"><PasswordForm next="" /></fieldset>}><PasswordWithNext searchParams={props.searchParams} /></Suspense>
         <p className="mt-7 text-center text-[13px] text-sand">
           Pas encore de compte ? <Link href="/inscription" className="font-semibold text-amber underline underline-offset-4">Créer un compte</Link>
           <span className="mx-2 text-taupe">·</span>
