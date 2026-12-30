@@ -38,7 +38,7 @@ export function PosterCard({ work, size = 'md', priority }: { work: Work; size?:
 /** Carte paysage 16:9 avec progression (reprise de lecture). */
 export function ResumeCard({ work, progress, subtitle }: { work: Work; progress: number; subtitle?: string }) {
   return (
-    <Link href={`/oeuvre/${work.slug}`} className="group relative block aspect-video w-[250px] shrink-0 overflow-hidden rounded-xl sm:w-[318px]">
+    <Link href={`/lecture/${work.slug}`} prefetch={false} className="group relative block aspect-video w-[250px] shrink-0 overflow-hidden rounded-xl sm:w-[318px]">
       <PosterArt work={work} landscape />
       <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(10,8,16,.9),rgba(10,8,16,0)_60%)]" />
       <span className="absolute right-3 top-3 z-10 flex size-[34px] items-center justify-center rounded-full border border-white/25 bg-night-2/60 text-white transition group-hover:bg-ember group-hover:text-ink">

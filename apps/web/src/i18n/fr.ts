@@ -40,6 +40,19 @@ export const fr = {
     ownAccount: 'Compte créé sur la démo', loginCta: 'Se connecter', producerSignupTitle: 'Créer un compte producteur', producerSignupSub: 'Étape 1 sur 2 : votre compte. Vous présenterez ensuite votre société ; l’administration valide chaque producteur.',
   },
   myList: { title: 'Ma liste', empty: 'Votre liste est vide', emptyHint: 'Ajoutez des films et des séries pour les retrouver ici.', explore: 'Explorer le catalogue' },
+  player: {
+    watching: 'Vous regardez', back: 'Quitter la lecture', play: 'Lecture', pause: 'Pause', rewind: 'Reculer de 10 s', forward: 'Avancer de 10 s',
+    mute: 'Couper le son', unmute: 'Rétablir le son', volume: 'Volume', settings: 'Audio, sous-titres et qualité', settingsShort: 'Audio et sous-titres', episodes: 'Épisodes', pip: 'Image dans l’image', fullscreen: 'Plein écran', exitFullscreen: 'Quitter le plein écran', seek: 'Position dans la vidéo',
+    audio: 'Audio', subtitles: 'Sous-titres', off: 'Désactivés', size: 'Taille', sizeM: 'Normale', sizeL: 'Grande', quality: 'Qualité', auto: 'Auto', saver: 'Économie de données', nativeQuality: 'Réglée par votre appareil',
+    demoVideo: 'Vidéo de démonstration', demoVideoWhy: (audio: string, subs: string) => `Ce film libre remplace l’œuvre, qui est fictive. Langues prévues pour l’œuvre : ${audio}. Sous-titres : ${subs || 'aucun'}.`,
+    loading: 'Chargement…', tapToPlay: 'Lancer la lecture', resumeAt: (at: string) => `Reprise à ${at}`, restart: 'Reprendre au début',
+    slowTitle: 'Connexion lente détectée', slowText: (q: string) => `Qualité réduite à ${q} pour éviter les coupures.`, slowKeep: (q: string) => `Garder ${q}`, slowSaver: 'Économie de données', slowIgnore: 'Qualité automatique',
+    errorTitle: 'La lecture s’est interrompue', errorNetwork: (at: string) => `Nous reprendrons à ${at} dès le retour du réseau.`, errorMedia: 'Votre navigateur n’a pas pu lire cette vidéo.', errorCode: 'Code', retry: 'Réessayer',
+    ad: 'Publicité', adOf: (i: number, n: number) => `Publicité · ${i} sur ${n}`, adNote: 'Spot de démonstration', skip: 'Passer la publicité', skipIn: (s: number) => `Passer dans ${s} s`, noAds: 'Pas de publicité avec Premium', noAdsText: 'Un abonnement supprime toutes les coupures.',
+    nextUp: 'Ensuite sur Yiroplay', nextEpisode: 'Épisode suivant', playIn: (s: number) => `Lecture dans ${s} s`, playNow: 'Lire maintenant', credits: 'Revoir le générique', liked: 'Vous avez aimé ?', replay: 'Revoir', backToWork: 'Retour à la fiche', theEnd: 'C’est la fin',
+    deniedTitle: 'Lecture indisponible', expiredTitle: 'Votre location a expiré', expiredText: (w: string) => `La période d’accès à « ${w} » est terminée.`, deniedPremium: 'Cette œuvre est réservée aux abonnés Premium.', deniedRent: 'Cette œuvre est disponible à la location.', deniedBoth: 'Cette œuvre est incluse dans Premium ou disponible à la location.', deniedCountry: 'Cette œuvre n’est pas diffusée dans votre pays (simulé).', deniedOther: 'Vos droits ont changé pendant la lecture. Revenez à la fiche pour voir les options.',
+    trailerNote: 'Bande-annonce de démonstration · animation sans son', trailerEnd: 'Bientôt sur vos écrans', soonOn: 'Sur Yiroplay Movie',
+  },
   footer: { prototype: 'Démonstration — aucun service réel', legal: 'Contenus fictifs à des fins de démonstration.' },
 } as const;
 

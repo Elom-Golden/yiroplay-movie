@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { Subtitles, Volume2 } from 'lucide-react';
@@ -6,7 +7,7 @@ import { WORKS } from '@/data/catalog';
 import { COUNTRIES, TYPE_LABEL } from '@/data/reference';
 import { creditName, getProducer, getWork, listWorks } from '@/services/catalog';
 import { PosterCard, Row } from '@/ui/cards';
-import { AccessBadge, LabelBadge, PosterArt, SplitTitle } from '@/ui/primitives';
+import { AccessBadge, LabelBadge, PlayIcon, PosterArt, SplitTitle } from '@/ui/primitives';
 import { WorkActions } from '@/ui/work-actions';
 import { formatDuration } from '@/ui/format';
 import { t } from '@/i18n/fr';
@@ -88,10 +89,13 @@ async function WorkContent({ params }: { params: PageProps<'/oeuvre/[slug]'>['pa
                   <p className="mb-2 text-sm font-bold text-sand">Saison {s.number} · {s.episodes.length} {t.detail.episodes}</p>
                   <ol className="divide-y divide-line rounded-panel border border-line bg-white/3">
                     {s.episodes.map((e) => (
-                      <li key={e.id} className="flex items-center gap-4 px-4 py-3 text-sm">
-                        <span className="w-6 font-extrabold text-taupe">{e.number}</span>
-                        <span className="flex-1 font-semibold">{e.title}</span>
-                        <span className="text-xs text-taupe">{e.durationMin} min</span>
+                      <li key={e.id}>
+                        <Link href={`/lecture/${work.slug}?episode=${e.id}`} prefetch={false} className="group flex items-center gap-4 px-4 py-3 text-sm hover:bg-white/5">
+                          <span className="w-6 font-extrabold text-taupe">{e.number}</span>
+                          <span className="flex-1 font-semibold group-hover:text-amber">{e.title}</span>
+                          <span className="text-xs text-taupe">{e.durationMin} min</span>
+                          <PlayIcon className="size-3.5 text-taupe group-hover:text-amber" />
+                        </Link>
                       </li>
                     ))}
                   </ol>

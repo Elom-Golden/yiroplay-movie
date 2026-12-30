@@ -10,6 +10,8 @@ export const AD_RULES = {
   maxBreaks: 3,
   noAdInLastMin: 5,
   noAdAfterResumeMin: 3,
+  /** Enchaînement d'épisodes : une pré-roll au plus par tranche de 30 min. */
+  prerollEveryMin: 30,
 } as const;
 
 export interface AdBreak {
@@ -52,10 +54,35 @@ export function dueBreak(
   positionSec: number,
   seenAtSec: Set<number>,
   resumedAtSec: number | null,
+  durationSec?: number,
 ): AdBreak | null {
+  // Jamais dans les 5 dernières minutes, même après un saut en avant ou une coupure retardée par une reprise.
+  if (durationSec !== undefined && positionSec > 0 && positionSec >= durationSec - AD_RULES.noAdInLastMin * 60) return null;
   const candidates = breaks.filter((b) => b.atSec <= positionSec && !seenAtSec.has(b.atSec));
   if (!candidates.length) return null;
   const b = candidates[candidates.length - 1]; // après un saut : une seule coupure, la dernière franchie
   if (resumedAtSec !== null && b.kind === 'midroll' && positionSec - resumedAtSec < AD_RULES.noAdAfterResumeMin * 60) return null;
   return b;
+}
+
+/** Pré-roll au lancement : toujours pour une œuvre seule ; pour une série, une par tranche de 30 min. */
+export function needsPreroll(o: { isEpisode: boolean; lastPrerollAt: number | null; now: number }): boolean {
+  return !o.isEpisode || o.lastPrerollAt === null || o.now - o.lastPrerollAt >= AD_RULES.prerollEveryMin * 60_000;
+}
+
+/**
+ * Spots d'une coupure : 2 en pré-roll d'un long-métrage, 1 sinon ; 30 s au total au maximum.
+ * `turn` fait tourner les campagnes d'une coupure à l'autre.
+ */
+export function pickSpots<T extends { durationSec: number }>(spots: readonly T[], brk: AdBreak, workDurationSec: number, turn: number): T[] {
+  const wanted = brk.kind === 'preroll' && workDurationSec > 45 * 60 ? 2 : 1;
+  const out: T[] = [];
+  let total = 0;
+  for (let i = 0; i < spots.length && out.length < wanted; i++) {
+    const s = spots[(turn + i) % spots.length];
+    if (total + s.durationSec > AD_RULES.maxBreakSec) continue;
+    out.push(s);
+    total += s.durationSec;
+  }
+  return out;
 }

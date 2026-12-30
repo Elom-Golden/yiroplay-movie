@@ -6,6 +6,8 @@ import { db, eq } from '@/services/db';
 import { requireAdmin, type ProducerRow } from '@/services/guards';
 import { listWorks } from '@/services/catalog';
 import { recentEvents, reviewQueue } from '@/services/productions';
+import { adStats } from '@/services/playback';
+import { AD_SPOTS } from '@/data/media';
 import { Kpi, PageHead, Panel, ProducerStatusPill, StatusPill, Table, Thumb, fmtDateTime } from '@/ui/dashboard';
 import { ButtonLink, DemoNote } from '@/ui/primitives';
 
@@ -17,7 +19,7 @@ export default function AdminDashboardPage() {
 
 async function Dashboard() {
   await requireAdmin('/admin');
-  const [queue, pendingProducers, works, users, premium, producers, events] = await Promise.all([
+  const [queue, pendingProducers, works, users, premium, producers, events, ads] = await Promise.all([
     reviewQueue(),
     db.select<ProducerRow>('producers', { status: eq('pending'), order: 'created_at.asc' }),
     listWorks(),
@@ -25,6 +27,7 @@ async function Dashboard() {
     db.count('profiles', { plan: 'not.is.null' }),
     db.count('producers', { status: eq('approved') }),
     recentEvents(6),
+    adStats(),
   ]);
   const producerNames = new Map((await db.select<{ id: string; name: string }>('producers', { select: 'id,name' })).map((p) => [p.id, p.name]));
   const waiting = queue.filter((q) => q.status !== 'approved').length;
@@ -66,6 +69,17 @@ async function Dashboard() {
               </ul>
             )}
           </Panel>
+          <Panel title="Publicité" aside={<span className="text-[11.5px] text-taupe">Spots fictifs</span>}>
+            <table className="w-full text-[12.5px] tabular-nums">
+              <thead><tr className="text-right text-[11px] text-taupe"><th className="pb-1.5 text-left font-semibold">Campagne</th><th className="font-semibold">Affichages</th><th className="font-semibold">Passés</th></tr></thead>
+              <tbody>
+                {AD_SPOTS.map((s) => {
+                  const a = ads.find((x) => x.spot_id === s.id);
+                  return <tr key={s.id} className="border-t border-line text-right"><td className="py-2 text-left"><b className="block">{s.title}</b><span className="text-[11px] text-taupe">{s.advertiser}</span></td><td>{a?.impressions ?? 0}</td><td>{a?.skips ?? 0}</td></tr>;
+                })}
+              </tbody>
+            </table>
+          </Panel>
           <Panel title="Activité récente">
             <ul>
               {events.map((e) => (
@@ -77,7 +91,7 @@ async function Dashboard() {
           </Panel>
         </div>
       </div>
-      <p className="mt-6 flex items-center gap-1.5 text-[12px] text-taupe">Gestion commerciale, campagnes publicitaires et territoires : lots 3 et 4 de la phase 3. <ChevronRight className="size-3" /></p>
+      <p className="mt-6 flex items-center gap-1.5 text-[12px] text-taupe">Gestion commerciale, réglage des campagnes et territoires : lot 6 bis de la phase 3. <ChevronRight className="size-3" /></p>
     </>
   );
 }
