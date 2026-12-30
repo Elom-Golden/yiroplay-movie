@@ -48,7 +48,7 @@ async function WorkContent({ params }: { params: PageProps<'/oeuvre/[slug]'>['pa
     <>
       <section className="relative overflow-hidden" aria-label={work.title}>
         <div className="absolute inset-0" style={{ background: `radial-gradient(70% 60% at 75% 10%, ${work.palette[1]}77, transparent 70%)` }} />
-        <div className="absolute inset-y-0 right-0 w-full lg:left-[30%]"><PosterArt work={work} landscape /></div>
+        <div className="absolute inset-y-0 right-0 w-full lg:left-[30%]"><PosterArt work={work} landscape hero /></div>
         <div className="absolute inset-0 bg-[linear-gradient(0deg,#0F0D16_2%,rgba(15,13,22,.45)_60%,rgba(15,13,22,.6)_100%)] lg:bg-[linear-gradient(90deg,rgba(15,13,22,.97)_0%,rgba(15,13,22,.75)_40%,rgba(15,13,22,.1)_75%),linear-gradient(0deg,#0F0D16_0%,rgba(15,13,22,0)_50%)]" />
         <div className="relative z-10 px-5 pb-10 pt-56 sm:px-10 lg:px-16 lg:pb-14 lg:pt-16">
           <div className="max-w-[720px]">
@@ -59,7 +59,7 @@ async function WorkContent({ params }: { params: PageProps<'/oeuvre/[slug]'>['pa
             <p className="kicker">{COUNTRIES[work.country].name} · {work.year} · {TYPE_LABEL[work.type].one} · {work.genres[0]}</p>
             <h1 className="my-3 text-[38px] font-black leading-[.95] tracking-[-0.025em] sm:text-[56px] lg:text-[72px]"><SplitTitle title={work.title} /></h1>
             <div className="flex flex-wrap items-center gap-2.5 text-[13.5px] font-semibold text-sand">
-              <span>{work.seasons ? `${work.seasons.length} saison${work.seasons.length > 1 ? 's' : ''} · ${work.seasons.reduce((n, s) => n + s.episodes.length, 0)} épisodes` : formatDuration(work.durationMin)}</span> · <span className="rounded border border-line-2 px-1.5">{work.ageRating === 'TP' ? 'Tous publics' : work.ageRating}</span> · <span>HD</span>
+              <span>{work.seasons ? `${work.seasons.length} saison${work.seasons.length > 1 ? 's' : ''} · ${work.seasons.reduce((n, s) => n + s.episodes.length, 0)} épisodes` : formatDuration(work.durationMin)}</span> · <span className="rounded border border-line-2 px-1.5">{work.ageRating === 'TP' ? 'Tous publics' : work.ageRating}</span> · <span>{work.freeLicence?.maxQuality === '480p' ? 'SD' : 'HD'}</span>
             </div>
             <p className="my-5 max-w-[600px] text-[15px] leading-relaxed text-sand">{work.synopsis}</p>
             <Suspense fallback={<div className="h-20" aria-busy="true" />}>
@@ -84,9 +84,14 @@ async function WorkContent({ params }: { params: PageProps<'/oeuvre/[slug]'>['pa
           </div>
           <div className="mt-7 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-panel border border-line bg-white/4 px-4 py-3 text-[13px] text-sand">
             <span className="flex items-center gap-2 font-bold text-ivory"><Gauge className="size-4 text-amber" aria-hidden="true" />{t.data.estimate}{work.type === 'serie' && ` ${t.data.perEpisode}`}</span>
-            {(['240p', '360p', '1080p'] as const).map((q) => <span key={q}>{q} : <b className="text-ivory">{formatBytes(estimateBytes(work.durationMin * 60, q))}</b></span>)}
+            {(['240p', '360p', work.freeLicence?.maxQuality ?? '1080p'] as const).map((q) => <span key={q}>{q} : <b className="text-ivory">{formatBytes(estimateBytes(work.durationMin * 60, q))}</b></span>)}
             <Link href="/compte/donnees" className="font-semibold text-amber underline underline-offset-4">{t.data.setBudget}</Link>
           </div>
+          {work.freeLicence && (
+            <p className="mt-4 rounded-panel border border-line bg-white/4 px-4 py-3 text-[13px] leading-relaxed text-sand">
+              <b className="text-ivory">{t.detail.licence}</b> · {t.detail.licenceText} <a href={work.freeLicence.licenceUrl} target="_blank" rel="noreferrer license" className="font-semibold text-amber underline underline-offset-4">{work.freeLicence.licence}</a>. {work.freeLicence.credit}. <a href={work.freeLicence.sourceUrl} target="_blank" rel="noreferrer" className="font-semibold text-amber underline underline-offset-4">{t.detail.licenceSource}</a>
+            </p>
+          )}
           {work.seasons && (
             <div className="mt-9">
               <h2 className="mb-4 text-lg font-bold">{t.detail.seasons}</h2>
@@ -142,7 +147,7 @@ function LangList({ icon, title, items }: { icon: React.ReactNode; title: string
   return (
     <div>
       <h3 className="mb-2 flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.2em] text-taupe">{icon}{title}</h3>
-      <ul className="flex flex-wrap gap-1.5">{items.map((l) => <li key={l} className="rounded-full border border-line-2 px-3 py-1 text-xs font-semibold text-sand">{l}</li>)}</ul>
+      <ul className="flex flex-wrap gap-1.5">{(items.length ? items : [t.detail.none]).map((l) => <li key={l} className="rounded-full border border-line-2 px-3 py-1 text-xs font-semibold text-sand">{l}</li>)}</ul>
     </div>
   );
 }

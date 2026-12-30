@@ -5,7 +5,7 @@
  */
 
 export type ISODate = string; // « 2026-12-21T10:00:00.000Z »
-export type CountryCode = 'TG' | 'NG' | 'GH' | 'CI' | 'SN' | 'CM' | 'ZA' | 'BJ' | 'FR' | 'WORLD';
+export type CountryCode = 'TG' | 'NG' | 'GH' | 'CI' | 'SN' | 'CM' | 'ZA' | 'BJ' | 'FR' | 'NL' | 'IN' | 'WORLD';
 export type Currency = 'XOF' | 'XAF' | 'NGN' | 'GHS' | 'ZAR' | 'EUR' | 'USD';
 
 /** Montant en unités entières de la devise (le franc CFA n'a pas de centimes). */
@@ -84,6 +84,10 @@ export interface Work {
   /** Palette de l'affiche provisoire : [clair, moyen (ambiance), sombre]. */
   palette: [string, string, string];
   artStyle: 'sun' | 'silh' | 'beam' | 'ring' | 'bands' | 'letter' | 'wave';
+  /** Image du film, à la place de la composition abstraite. */
+  poster?: { portrait: string; landscape: string; phone: string };
+  /** Vrai film sous licence libre (rubrique « Films libres ») : auteurs et licence toujours affichés. */
+  freeLicence?: { licence: string; licenceUrl: string; credit: string; sourceUrl: string; maxQuality: '480p' | '720p' };
   popularity: number;
   publishedAt: ISODate;
   status: ProductionStatus;

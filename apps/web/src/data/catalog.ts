@@ -3,6 +3,7 @@
  * Généré depuis design/presentation/data.py ; toute ressemblance serait fortuite.
  */
 import type { Person, Work } from '@/domain/types';
+import { FREE_PEOPLE, FREE_PRODUCERS, FREE_WORKS } from './libres';
 import { defaultRentalTerms } from '@/domain/pricing';
 
 type Seed = Omit<Work, 'rental' | 'publishedAt' | 'status' | 'seasons'> & { rentalTier: 'catalogue' | 'recent' | 'new' | null; seasons: Work['seasons'] | null };
@@ -2685,15 +2686,16 @@ const SEED: Seed[] = [
  }
 ];
 
-export const WORKS: Work[] = SEED.map(({ rentalTier, seasons, ...w }, i) => ({
+export const WORKS: Work[] = [...SEED.map(({ rentalTier, seasons, ...w }, i) => ({
   ...w,
   seasons: seasons ?? undefined,
   rental: rentalTier ? defaultRentalTerms(rentalTier) : undefined,
   publishedAt: new Date(Date.UTC(2026, 11, 20) - i * 86_400_000 * 3).toISOString(),
   status: 'published' as const,
-}));
+})), ...FREE_WORKS];
 
 export const PEOPLE: Person[] = [
+ ...FREE_PEOPLE,
  {
   "id": "kossi-amedzro",
   "name": "Kossi Amedzro"
@@ -2981,6 +2983,7 @@ export const PEOPLE: Person[] = [
 ];
 
 export const PRODUCERS = [
+  ...FREE_PRODUCERS,
   { id: 'lagune-films', name: 'Lagune Films', city: 'Lomé' },
   { id: 'studio-teranga', name: 'Studio Teranga', city: 'Dakar' },
   { id: 'bafang-pictures', name: 'Bafang Pictures', city: 'Douala' },

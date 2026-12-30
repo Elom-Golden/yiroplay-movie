@@ -23,6 +23,14 @@
 | **6 bis · Administration commerciale** | Formules et tarifs, campagnes publicitaires, territoires et taxonomie administrables | ⏳ | Lot 4 (abonnements) |
 | **7 · Qualité et mise en ligne** | Tests de bout en bout (Playwright), accessibilité, performances, vérification responsive, guide d'utilisation, **mise en production après votre confirmation** | ⏳ | Lots 2 à 6 |
 
+## Films libres — développés le 30/12
+
+Sept films réels, gratuits, dans une rubrique à part de l'accueil : *Spring*, *Charge*, *Wing It!*, *Coffee Run* (Blender Studio), *Cupidon*, *Monkaa* et le documentaire français *La vie de bergère*. Licence lue au générique de chaque film, sauf *Cupidon* (CC BY 3.0 d'après FrostClick, CC BY d'après HorsCiné).
+
+- Fiches, crédits et licences : `apps/web/src/data/libres.ts`. Pas de bande-annonce, qui serait fictive.
+- Vidéos réencodées par `apps/web/scripts/media/encode-libres.py` et servies par le site : le serveur d'origine est trop lent pour une lecture directe. À déplacer vers l'hébergement vidéo définitif.
+- Contrôle : `apps/web/e2e/libres.mjs`.
+
 ## Lot 4 enrichi — développé le 30/12
 
 **Base** : `0003_lecture.sql` et `0004_paiements.sql` appliquées dans Supabase le 30/12. Sans la seconde, le reste du site fonctionne, mais tout achat simulé affiche « La base de démonstration n'est pas à jour ».

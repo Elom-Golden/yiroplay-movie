@@ -73,7 +73,7 @@ export async function WorkActions({ work, compact = false, withReactions = false
       <div className="flex flex-wrap items-center gap-3">
         {primary}
         {rentalInfo}
-        {decision.kind !== 'unavailable_in_country' && trailer}
+        {decision.kind !== 'unavailable_in_country' && !work.freeLicence && trailer}
         {viewer.userId && decision.kind !== 'unavailable_in_country' && !compact && <ListToggle workId={work.id} inList={inList} />}
         {viewer.userId && withReactions && <Reactions workId={work.id} current={state?.reactions[work.id] ?? null} />}
       </div>

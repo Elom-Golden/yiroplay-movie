@@ -5,6 +5,7 @@
  * Listes HLS : scripts/media/build-hls.py · Spots : scripts/media/build-spots.mjs
  */
 import type { Work } from '@/domain/types';
+import { FREE_MEDIA } from './libres';
 
 export interface MediaSource {
   id: string;
@@ -15,7 +16,8 @@ export interface MediaSource {
   /** Début du générique de fin. */
   creditsAtSec: number;
   subtitles: { lang: string; label: string; src: string }[];
-  source: 'demo_libre' | 'partenaire';
+  /** « film_libre » : la vidéo est l'œuvre de la fiche (src/data/libres.ts), et non un film qui la remplace. */
+  source: 'demo_libre' | 'partenaire' | 'film_libre';
   credit: string;
   licence: string;
   licenceUrl: string;
@@ -34,6 +36,7 @@ export const DEMO_FILMS = {
 
 /** Même vidéo à chaque visite ; Tears of Steel (langage plus cru) seulement à partir de 13+. */
 export function mediaFor(work: Pick<Work, 'id' | 'ageRating'>): MediaSource {
+  if (FREE_MEDIA[work.id]) return FREE_MEDIA[work.id];
   if (work.ageRating === 'TP' || work.ageRating === '10+') return DEMO_FILMS.sintel;
   const n = [...work.id].reduce((a, c) => a + c.charCodeAt(0), 0);
   return n % 2 ? DEMO_FILMS.tears : DEMO_FILMS.sintel;

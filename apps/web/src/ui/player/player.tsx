@@ -160,12 +160,13 @@ export function Player({ work, episode, episodes, media, startAtSec, workDuratio
     cap.current = label;
     const h = hls.current;
     if (!h?.levels.length) return;
-    const rank = (name: string) => h.levels.findIndex((l) => l.name === name);
+    // Qualité absente de cette vidéo : on prend celle juste en dessous, sinon la plus basse.
+    const rank = (name: string) => h.levels.reduce((best, l, i) => (parseInt(l.name ?? `${l.height}`) <= parseInt(name) ? i : best), 0);
     const left = budgetIgnored.current ? null : remainingBytes();
     const v = video.current;
     const paid = v?.buffered.length ? v.buffered.end(v.buffered.length - 1) : position.current; // déjà téléchargé
     const fit = left === null ? null : qualityForBudget(left, media.durationSec - Math.max(paid, position.current)).quality;
-    const limits = [label, fit].filter((x) => x !== null).map(rank).filter((i) => i >= 0);
+    const limits = [label, fit].filter((x) => x !== null).map(rank);
     h.autoLevelCapping = limits.length ? Math.min(...limits) : -1;
     setBudget((b) => (b.quality === fit ? b : { ...b, quality: fit }));
   }, [media.durationSec]);
@@ -402,7 +403,7 @@ export function Player({ work, episode, episodes, media, startAtSec, workDuratio
   return (
     <div className={cn('absolute inset-0 overflow-hidden bg-black', !showControls && !overlay && 'cursor-none')} onPointerMove={(e) => { if (e.pointerType === 'mouse') wake(); }} data-testid="lecteur">
       <video
-        ref={video} playsInline crossOrigin="anonymous" className="size-full object-contain" aria-label={`${t.player.demoVideo} : ${media.title}`}
+        ref={video} playsInline crossOrigin="anonymous" className="size-full object-contain" aria-label={`${media.source === 'film_libre' ? t.player.freeFilm : t.player.demoVideo} : ${media.title}`}
         onClick={() => { if (menu) setMenu(null); else if (matchMedia('(pointer: coarse)').matches) { if (active) setActive(false); else wake(); } else toggle(); }}
         onPlay={() => { setPlaying(true); wake(); }}
         onPause={() => { setPlaying(false); void save(); }}
@@ -520,7 +521,7 @@ export function Player({ work, episode, episodes, media, startAtSec, workDuratio
                     </div>
                   ) : <p className="px-2 text-[12.5px] text-sand">{t.data.native}</p>}
                 </div>
-                <p className="mt-4 flex gap-2 border-t border-line pt-3 text-[12px] leading-relaxed text-sand"><Info className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />{t.player.demoVideoWhy(work.audio.join(', '), work.subtitles.join(', '))}</p>
+                <p className="mt-4 flex gap-2 border-t border-line pt-3 text-[12px] leading-relaxed text-sand"><Info className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />{media.source === 'film_libre' ? t.player.freeFilmWhy : t.player.demoVideoWhy(work.audio.join(', '), work.subtitles.join(', '))}</p>
               </>
             )}
           </div>
@@ -570,11 +571,11 @@ export function Player({ work, episode, episodes, media, startAtSec, workDuratio
   );
 }
 
-/** Crédit obligatoire de la vidéo libre (CC BY 3.0), toujours présent avec les commandes. */
+/** Crédit obligatoire de la vidéo libre (CC BY), toujours présent avec les commandes. */
 function Credit({ media, className }: { media: MediaSource; className?: string }) {
   return (
     <p className={cn('text-[11px] leading-snug text-sand sm:max-w-[420px] sm:text-right', className)}>
-      <b className="text-amber">{t.player.demoVideo}</b> · {media.title}, {media.credit}, <a href={media.licenceUrl} target="_blank" rel="noreferrer license" className="underline">{media.licence}</a>
+      <b className="text-amber">{media.source === 'film_libre' ? t.player.freeFilm : t.player.demoVideo}</b> · {media.title}, {media.credit}, <a href={media.licenceUrl} target="_blank" rel="noreferrer license" className="underline">{media.licence}</a>
     </p>
   );
 }

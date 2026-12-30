@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { dueBreak, needsPreroll, pickSpots, planAdBreaks } from './ads';
 import { episodesOf, formatClock, overallPct, startPoint, watchedFraction, type PlaybackMark } from './playback';
 import { AD_SPOTS, DEMO_FILMS, mediaFor } from '@/data/media';
-import { WORKS } from '@/data/catalog';
+import { existsSync } from 'node:fs';
+import { PEOPLE, PRODUCERS, WORKS } from '@/data/catalog';
 
 const ep = (n: number) => ({ id: `s1e${n}`, number: n, title: `É${n}`, durationMin: 50, synopsis: '' });
 const episodes = episodesOf({ seasons: [{ number: 1, episodes: [ep(1), ep(2)] }, { number: 2, episodes: [{ ...ep(1), id: 's2e1' }] }] });
@@ -75,6 +76,20 @@ describe('publicité dans le lecteur (Q17)', () => {
 describe('vidéos de démonstration (Q31)', () => {
   it('toutes créditées, et rien de cru pour les œuvres tous publics', () => {
     for (const f of Object.values(DEMO_FILMS)) expect(f.credit).toContain('Blender Foundation');
-    for (const w of WORKS.filter((x) => x.ageRating === 'TP' || x.ageRating === '10+')) expect(mediaFor(w).id).toBe('sintel');
+    for (const w of WORKS.filter((x) => !x.freeLicence && (x.ageRating === 'TP' || x.ageRating === '10+'))) expect(mediaFor(w).id).toBe('sintel');
+  });
+  it('films libres : leur propre vidéo, leurs auteurs, leur licence et leurs fichiers', () => {
+    const libres = WORKS.filter((w) => w.freeLicence);
+    expect(libres.length).toBeGreaterThan(0);
+    for (const w of libres) {
+      const m = mediaFor(w);
+      expect([m.title, m.source, m.credit]).toEqual([w.title, 'film_libre', w.freeLicence!.credit]);
+      expect(m.licence).toMatch(/^CC BY( \d\.\d)?$/);
+      expect(m.creditsAtSec).toBeLessThan(m.durationSec);
+      expect(w.access).toBe('free');
+      expect(w.credits.every((c) => PEOPLE.some((p) => p.id === c.personId)) && PRODUCERS.some((p) => p.id === w.producerId)).toBe(true);
+      for (const f of [m.src, w.poster!.portrait, w.poster!.landscape]) expect(existsSync(`public${f}`), f).toBe(true);
+    }
+    expect(new Set(WORKS.map((w) => w.slug)).size).toBe(WORKS.length);
   });
 });

@@ -11,6 +11,8 @@ export const COUNTRIES: Record<CountryCode, { name: string; demo: boolean }> = {
   ZA: { name: 'Afrique du Sud', demo: true },
   BJ: { name: 'Bénin', demo: false },
   FR: { name: 'France', demo: false },
+  NL: { name: 'Pays-Bas', demo: false },
+  IN: { name: 'Inde', demo: false },
   WORLD: { name: 'Monde', demo: false },
 };
 
