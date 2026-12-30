@@ -1,10 +1,11 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
-import { Subtitles, Volume2 } from 'lucide-react';
+import { Gauge, Subtitles, Volume2 } from 'lucide-react';
 import type { Metadata } from 'next';
 import { WORKS } from '@/data/catalog';
 import { COUNTRIES, TYPE_LABEL } from '@/data/reference';
+import { estimateBytes, formatBytes } from '@/domain/data-budget';
 import { creditName, getProducer, getWork, listWorks } from '@/services/catalog';
 import { PosterCard, Row } from '@/ui/cards';
 import { AccessBadge, LabelBadge, PlayIcon, PosterArt, SplitTitle } from '@/ui/primitives';
@@ -80,6 +81,11 @@ async function WorkContent({ params }: { params: PageProps<'/oeuvre/[slug]'>['pa
           <div className="mt-7 flex flex-wrap gap-8">
             <LangList icon={<Volume2 className="size-3.5" />} title={t.detail.audio} items={work.audioLanguages} />
             <LangList icon={<Subtitles className="size-3.5" />} title={t.detail.subtitles} items={work.subtitleLanguages} />
+          </div>
+          <div className="mt-7 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-panel border border-line bg-white/4 px-4 py-3 text-[13px] text-sand">
+            <span className="flex items-center gap-2 font-bold text-ivory"><Gauge className="size-4 text-amber" aria-hidden="true" />{t.data.estimate}{work.type === 'serie' && ` ${t.data.perEpisode}`}</span>
+            {(['240p', '360p', '1080p'] as const).map((q) => <span key={q}>{q} : <b className="text-ivory">{formatBytes(estimateBytes(work.durationMin * 60, q))}</b></span>)}
+            <Link href="/compte/donnees" className="font-semibold text-amber underline underline-offset-4">{t.data.setBudget}</Link>
           </div>
           {work.seasons && (
             <div className="mt-9">

@@ -2,13 +2,13 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
-  ChartColumn, Clapperboard, CloudUpload, Film, FolderOpen, LayoutDashboard, SlidersHorizontal, Users, type LucideIcon,
+  ChartColumn, Clapperboard, CloudUpload, Film, FolderOpen, LayoutDashboard, ReceiptText, SlidersHorizontal, Users, type LucideIcon,
 } from 'lucide-react';
 import { cn } from './primitives';
 
 export type DashKind = 'pro' | 'admin';
 
-const ICONS: Record<string, LucideIcon> = { LayoutDashboard, Film, CloudUpload, ChartColumn, FolderOpen, Users, Clapperboard, SlidersHorizontal };
+const ICONS: Record<string, LucideIcon> = { LayoutDashboard, Film, CloudUpload, ChartColumn, FolderOpen, Users, Clapperboard, ReceiptText, SlidersHorizontal };
 
 export interface NavItem { href: string; label: string; icon: keyof typeof ICONS; count?: number; exact?: boolean }
 

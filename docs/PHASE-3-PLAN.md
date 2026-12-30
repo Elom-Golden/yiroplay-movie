@@ -17,11 +17,29 @@
 | **1 · Socle et espace spectateur** | Next.js 16, système de design, règles métier (21 tests), catalogue fictif de 48 œuvres, accueil, catalogue filtrable, fiche avec actions selon les droits, recherche, Explorer l'Afrique, Ma liste, réactions, compte, connexion (4 comptes de démo), inscription simulée, pays simulé | ✅ Livré (21/12) | — |
 | **2 · Données partagées** | Supabase : comptes (Supabase Auth), tables (comptes, producteurs, Ma liste, progression, réactions, locations, productions, historique, réglages du catalogue), sécurité par rôle, données de démonstration, **réinitialisation**, parcours multi-appareils (Q34) | ✅ Livré (21/12) | — |
 | **3 · Lecteur et publicité** | Lecteur compatible HLS, vidéos libres créditées, reprise de lecture, audio / sous-titres / qualité, coupures publicitaires selon les règles Q17, fin de lecture, erreurs et connexion lente, bandes-annonces animées | ✅ Développé (30/12) ; migration 0003 à appliquer | — |
-| **4 · Abonnement et location** | Formules Premium, location 30 j / 48 h, parcours Mobile Money simulé (TMoney, Flooz, carte), confirmation et échec, Mes locations, historique, notifications | ⏳ | Lot 2 |
+| **4 · Abonnement et location (enrichi)** | Formules Premium, location 30 j / 48 h, parcours Mobile Money simulé (TMoney, Flooz, carte), confirmation et échec, Mes locations, historique, notifications, **pass 24 h, offrir un film ou un abonnement, budget data, premières corrections de sécurité** | ✅ Développé (30/12) ; migrations 0003 et 0004 à appliquer | Lot 2 |
 | **5 · Espace producteur** | Inscription validée par l'administration, tableau de bord, soumission par étapes (film et série), envoi vidéo simulé, aperçu d'affiche, suivi, motif de refus et resoumission, statistiques et revenus « estimation de démonstration » | ✅ Livré (21/12) | — |
 | **6 · Administration** | Tableau de bord, file de validation, examen et refus motivé, publication, catalogue (accès, prix, visibilité), producteurs (validation, refus motivé, suspension), utilisateurs, réinitialisation | ✅ Livré (21/12) | — |
 | **6 bis · Administration commerciale** | Formules et tarifs, campagnes publicitaires, territoires et taxonomie administrables | ⏳ | Lot 4 (abonnements) |
 | **7 · Qualité et mise en ligne** | Tests de bout en bout (Playwright), accessibilité, performances, vérification responsive, guide d'utilisation, **mise en production après votre confirmation** | ⏳ | Lots 2 à 6 |
+
+## Lot 4 enrichi — développé le 30/12
+
+**À faire avant la mise en ligne :** exécuter `0003_lecture.sql` puis `0004_paiements.sql` dans Supabase (SQL Editor). Sans la seconde, le reste du site fonctionne, mais tout achat simulé affiche « La base de démonstration n'est pas à jour ».
+
+**Achats simulés**
+- Formules `/premium` : pass 24 h (200 FCFA), semaine, mois, année. Les jours achetés s'ajoutent à la suite ; renouvellement en un geste, sans prélèvement automatique.
+- Location `/location/[œuvre]` : 30 jours pour commencer, 48 h pour regarder, −20 % pour les abonnés, une seule location active par œuvre.
+- Paiement `/paiement/[référence]` : TMoney, Flooz ou carte ; attente, refus simulé, nouvel essai, changement de moyen, annulation. Rien n'est débité et le numéro saisi ne quitte pas le navigateur.
+- Offrir `/offrir` : un film ou un abonnement, lien à usage unique valable 90 jours, à envoyer par WhatsApp ; le donneur est prévenu à l'ouverture.
+- Compte : mes locations, historique, cadeaux, paiements. Administration : liste des transactions simulées.
+- Notifications et rappels d'échéance **dans l'application uniquement** : ni SMS ni e-mail.
+
+**Budget data** : limite par séance ou par mois, qualité adaptée à la limite, lecture en pause quand elle est atteinte. Réglage et compteur propres à chaque appareil. Les coupures publicitaires et la lecture native (Safari) ne sont pas comptées avec précision.
+
+**Sécurité** : limites de tentatives (connexion : 5 par compte et adresse IP, 100 par adresse IP, en 15 minutes ; inscription : 30 par heure), en-têtes de protection (CSP, interdiction d'affichage dans un autre site…), redirections extérieures refusées. La CSP autorise encore les scripts en ligne, nécessaires aux pages pré-rendues.
+
+**Vérifications** : 63 tests unitaires ; `achats.mjs` (10), `lecteur.mjs` (15) et `parcours.mjs` (27) dans Chromium, sur un serveur local et une **copie locale** de la base. Non testé sur Safari ni sur un vrai téléphone.
 
 ## Lot 3 — développé le 30/12
 

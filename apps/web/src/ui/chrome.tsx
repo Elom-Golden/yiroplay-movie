@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { Suspense } from 'react';
 import { Bell, LogOut, Search } from 'lucide-react';
 import { readCountry, readState } from '@/services/session';
+import { listNotices } from '@/services/notifications';
 import { logout } from '@/app/actions';
 import { t } from '@/i18n/fr';
 import { ButtonLink } from './primitives';
@@ -67,14 +68,15 @@ async function AccountArea() {
       </>
     );
   }
+  const unread = (await listNotices()).filter((n) => !n.read).length;
   const initials = s.name.split(/\s+/).map((x) => x[0]).join('').slice(0, 2).toUpperCase();
   const space = s.role === 'producer' ? { href: '/pro', label: 'Espace producteur' } : s.role === 'admin' ? { href: '/admin', label: 'Administration' } : null;
   return (
     <>
       {space && <ButtonLink href={space.href} variant="secondary" size="sm" className="max-md:hidden">{space.label}</ButtonLink>}
-      <span className="relative hidden size-[38px] items-center justify-center rounded-full border border-line-2 bg-white/4 sm:flex" aria-label={t.nav.notifications}>
-        <Bell className="size-4" /><span className="absolute right-2 top-1.5 size-2 rounded-full border-2 border-night-2 bg-ember" />
-      </span>
+      <Link href="/notifications" className="relative flex size-9 items-center justify-center rounded-full border border-line-2 bg-white/4 hover:bg-white/10 sm:size-[38px]" aria-label={unread ? `${t.nav.notifications} : ${unread} non lue${unread > 1 ? 's' : ''}` : t.nav.notifications}>
+        <Bell className="size-4" aria-hidden="true" />{unread > 0 && <span className="absolute right-2 top-1.5 size-2 rounded-full bg-ember ring-2 ring-night-2" />}
+      </Link>
       <Link href="/compte" aria-label={`${t.nav.profile} — ${s.name}`} className="flex size-[38px] items-center justify-center rounded-full bg-[linear-gradient(135deg,#FF9A3D,#6B1F3A)] text-sm font-extrabold text-white">{initials}</Link>
       <form action={logout} className="hidden lg:block">
         <button type="submit" aria-label={t.nav.logout} title={t.nav.logout} className="flex size-[38px] items-center justify-center rounded-full text-taupe hover:text-ivory"><LogOut className="size-4" /></button>

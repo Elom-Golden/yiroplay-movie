@@ -6,14 +6,24 @@ export interface Plan {
   label: string;
   price: Money;
   durationDays: number;
+  /** « / semaine » : unité affichée après le prix. */
+  per: string;
   note?: string;
 }
 
 export const PLANS: Record<PlanId, Plan> = {
-  week: { id: 'week', label: 'Hebdomadaire', price: { amount: 500, currency: 'XOF' }, durationDays: 7, note: 'Idéal pour essayer' },
-  month: { id: 'month', label: 'Mensuelle', price: { amount: 1500, currency: 'XOF' }, durationDays: 30, note: 'Économisez 30 % par rapport à la semaine' },
-  year: { id: 'year', label: 'Annuelle', price: { amount: 15000, currency: 'XOF' }, durationDays: 365, note: '2 mois offerts' },
+  day: { id: 'day', label: 'Pass 24 h', per: 'pour 24 h', price: { amount: 200, currency: 'XOF' }, durationDays: 1, note: 'Une soirée, sans engagement' },
+  week: { id: 'week', label: 'Hebdomadaire', per: '/ semaine', price: { amount: 500, currency: 'XOF' }, durationDays: 7, note: 'Idéal pour essayer' },
+  month: { id: 'month', label: 'Mensuelle', per: '/ mois', price: { amount: 1500, currency: 'XOF' }, durationDays: 30, note: 'Économisez 30 % par rapport à la semaine' },
+  year: { id: 'year', label: 'Annuelle', per: '/ an', price: { amount: 15000, currency: 'XOF' }, durationDays: 365, note: '2 mois offerts' },
 };
+
+export const PLAN_IDS = Object.keys(PLANS) as [PlanId, ...PlanId[]];
+
+/** « Pass 24 h », « Premium mensuelle » : nom de la formule dans une phrase ou un reçu. */
+export function planName(id: PlanId): string {
+  return id === 'day' ? PLANS.day.label : `Premium ${PLANS[id].label.toLowerCase()}`;
+}
 
 /** Paliers de location par défaut (modifiables par l'administration). */
 export const RENTAL_TIERS = {

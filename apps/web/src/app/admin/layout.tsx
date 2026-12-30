@@ -12,6 +12,7 @@ const NAV: NavItem[] = [
   { href: '/admin/validation', label: 'Validation', icon: 'FolderOpen' },
   { href: '/admin/catalogue', label: 'Catalogue', icon: 'Film' },
   { href: '/admin/producteurs', label: 'Producteurs', icon: 'Clapperboard' },
+  { href: '/admin/transactions', label: 'Transactions', icon: 'ReceiptText' },
   { href: '/admin/utilisateurs', label: 'Utilisateurs', icon: 'Users' },
   { href: '/admin/parametres', label: 'Paramètres et démo', icon: 'SlidersHorizontal' },
 ];

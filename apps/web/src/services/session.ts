@@ -41,6 +41,8 @@ export interface ProfileRow {
   is_demo: boolean;
   plan: PlanId | null;
   plan_started_at: string | null;
+  /** Absent tant que la migration 0004 n'est pas appliquée. */
+  plan_ends_at?: string | null;
   producer_id: string | null;
   created_at: string;
 }
@@ -56,6 +58,7 @@ export interface DemoState {
   producerId: string | null;
   plan: PlanId | null;
   planStartedAt: string | null;
+  planEndsAt: string | null;
   list: string[];
   rentals: RentalRow[];
   progress: Record<string, number>;
@@ -94,7 +97,7 @@ async function loadState(userId: string): Promise<DemoState | null> {
   if (!profile) return null; // compte supprimé (réinitialisation de la démo)
   return {
     userId, role: profile.role, name: profile.display_name, email: profile.email, isDemo: profile.is_demo,
-    producerId: profile.producer_id, plan: profile.plan, planStartedAt: profile.plan_started_at,
+    producerId: profile.producer_id, plan: profile.plan, planStartedAt: profile.plan_started_at, planEndsAt: profile.plan_ends_at ?? null,
     list: list.map((r) => r.work_id),
     progress: Object.fromEntries(progress.map((r) => [r.work_id, r.pct])),
     reactions: Object.fromEntries(reactions.map((r) => [r.work_id, r.reaction])),
@@ -113,10 +116,10 @@ export async function readCountry(): Promise<CountryCode> {
   return c && SIMULATED_COUNTRIES.includes(c) ? c : 'TG';
 }
 
-export function subscriptionOf(s: Pick<DemoState, 'userId' | 'plan' | 'planStartedAt'>, now = new Date()): Subscription | null {
+export function subscriptionOf(s: Pick<DemoState, 'userId' | 'plan' | 'planStartedAt' | 'planEndsAt'>, now = new Date()): Subscription | null {
   if (!s.plan) return null;
   const startedAt = s.planStartedAt ?? now.toISOString();
-  return { userId: s.userId, plan: s.plan, startedAt, endsAt: addDays(startedAt, PLANS[s.plan].durationDays).toISOString() };
+  return { userId: s.userId, plan: s.plan, startedAt, endsAt: s.planEndsAt ?? addDays(startedAt, PLANS[s.plan].durationDays).toISOString() };
 }
 
 export function rentalsOf(s: DemoState): Rental[] {

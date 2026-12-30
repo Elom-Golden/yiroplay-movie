@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useRef } from 'react';
+import { Suspense, useRef } from 'react';
 import { Bookmark, ChevronDown, Compass, House, MapPin, Search, User } from 'lucide-react';
 import { setCountry } from '@/app/actions';
 import { COUNTRIES, SIMULATED_COUNTRIES } from '@/data/reference';
@@ -18,8 +18,16 @@ const LINKS = [
   { href: '/ma-liste', label: t.nav.myList },
 ];
 
-export function NavLinks() {
-  const path = usePathname();
+/** L'adresse n'est connue qu'à la requête sur certaines pages : la navigation s'affiche d'abord sans élément actif. */
+function WithPath({ view: View }: { view: React.ComponentType<{ path: string }> }) {
+  return <Suspense fallback={<View path="" />}><Located view={View} /></Suspense>;
+}
+function Located({ view: View }: { view: React.ComponentType<{ path: string }> }) { return <View path={usePathname()} />; }
+
+export const NavLinks = () => <WithPath view={NavLinksView} />;
+export const MobileTabBar = () => <WithPath view={MobileTabBarView} />;
+
+function NavLinksView({ path }: { path: string }) {
   return (
     <nav aria-label="Navigation principale" className="hidden items-center gap-7 lg:flex">
       {LINKS.map((l) => {
@@ -36,8 +44,7 @@ export function NavLinks() {
   );
 }
 
-export function MobileTabBar() {
-  const path = usePathname();
+function MobileTabBarView({ path }: { path: string }) {
   const items = [
     { href: '/', label: t.nav.home, Icon: House, on: path === '/' },
     { href: '/explorer', label: t.nav.exploreShort, Icon: Compass, on: path.startsWith('/explorer') || path.startsWith('/catalogue') },

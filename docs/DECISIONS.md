@@ -108,6 +108,13 @@ Pays de la démo : Togo, Nigeria, Ghana, Côte d'Ivoire, Sénégal, Cameroun, Af
 |---|---|---|
 | Q43 | Démo en **FCFA (XOF)** ; **Togo** marché de référence ; architecture **multi-devises** sans conversion automatique ni paiement réel. | ✅ |
 
+## J. Fonctionnalités distinctives (30/12)
+
+| # | Décision | Statut |
+|---|---|---|
+| Q44 | **Lot 4 enrichi** choisi comme première étape : abonnement, location, pass 24 h, offrir un film, budget data, premières corrections de sécurité. | ✅ |
+| Q45 | Prix de démonstration du **pass 24 h : 200 FCFA** ; il ouvre aussi la réduction de 20 % sur les locations pendant ces 24 h, comme les autres formules. | 🟡 proposé |
+
 ## Décisions antérieures
 
 - [ADR 0001](adr/0001-typographie-montserrat.md) — Typographie : Montserrat seule.

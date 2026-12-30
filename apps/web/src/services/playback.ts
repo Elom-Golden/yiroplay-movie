@@ -9,21 +9,11 @@ import { episodesOf, overallPct, watchedFraction, type PlaybackMark } from '@/do
 import { markFirstPlay } from '@/domain/rental';
 import type { Work } from '@/domain/types';
 import { mediaFor } from '@/data/media';
-import { db, DbError, eq } from './db';
+import { db, eq, optional as optionalDb } from './db';
 import { getWork } from './catalog';
 import { currentViewer } from './session';
 
-/** Table absente : la migration 0003 n'est pas encore appliquée. La lecture reste possible, avec la reprise en % seulement. */
-const isMissing = (e: unknown) => e instanceof DbError && (e.code === 'PGRST205' || e.code === '42P01');
-async function optional<T>(p: Promise<T>, fallback: T): Promise<T> {
-  try {
-    return await p;
-  } catch (e) {
-    if (!isMissing(e)) throw e;
-    console.warn('[lecture] migration 0003_lecture.sql non appliquée');
-    return fallback;
-  }
-}
+const optional = <T,>(p: Promise<T>, fallback: T) => optionalDb(p, fallback, '0003_lecture.sql');
 
 export async function playbackMarks(userId: string, workId: string): Promise<PlaybackMark[]> {
   const rows = await optional(db.select<{ episode_id: string; position_sec: number; updated_at: string }>('playback', { user_id: eq(userId), work_id: eq(workId) }), []);

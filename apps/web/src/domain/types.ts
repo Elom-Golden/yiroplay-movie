@@ -103,7 +103,7 @@ export interface User {
   createdAt: ISODate;
 }
 
-export type PlanId = 'week' | 'month' | 'year';
+export type PlanId = 'day' | 'week' | 'month' | 'year';
 
 export interface Subscription {
   userId: string;

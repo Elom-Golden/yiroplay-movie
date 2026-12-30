@@ -9,13 +9,15 @@ import { cookies } from 'next/headers';
 import { z } from 'zod';
 import { COUNTRY_COOKIE, DEMO_ACCOUNTS, endSession, readState, startSession, type DemoState, type ProfileRow } from '@/services/session';
 import { auth, db, DbError, eq } from '@/services/db';
+import { allow, clientIp, forget } from '@/services/rate-limit';
 import { SIMULATED_COUNTRIES } from '@/data/reference';
 import type { CountryCode } from '@/domain/types';
 
 const HOME_BY_ROLE = { viewer: '/', producer: '/pro', admin: '/admin' } as const;
 
 function safeNext(next: unknown, fallback: string): string {
-  return typeof next === 'string' && next.startsWith('/') && !next.startsWith('//') ? next : fallback;
+  // « \ » compris : les navigateurs lisent « /\site » comme « //site », une adresse extérieure.
+  return typeof next === 'string' && /^\/(?![/\\])[^\\\u0000-\u001f]*$/.test(next) ? next : fallback;
 }
 
 // ------------------------------------------------------------------ connexion
@@ -33,9 +35,15 @@ export async function loginWithPassword(_prev: LoginResult | null, formData: For
   const email = String(formData.get('email') ?? '').trim().toLowerCase().slice(0, 80);
   const password = String(formData.get('password') ?? '').slice(0, 72);
   if (!email || !password) return { error: 'Saisissez votre adresse e-mail et votre mot de passe.', email };
+  // Par compte ET adresse IP (un tiers ne peut pas bloquer le compte), puis par adresse seule. Cette limite est large :
+  // sur les réseaux mobiles, beaucoup d'abonnés partagent la même adresse chez l'opérateur.
+  const ip = await clientIp();
+  const [byAccount, byIp] = await Promise.all([allow('connexion', `${ip}|${email}`, 5, 900), allow('connexion-ip', ip, 100, 900)]);
+  if (!byAccount || !byIp) return { error: 'Trop de tentatives. Réessayez dans 15 minutes.', email };
   const userId = await auth.verifyPassword(email, password);
   const profile = userId ? await db.one<ProfileRow>('profiles', { id: eq(userId) }) : null;
   if (!profile) return { error: 'Adresse e-mail ou mot de passe incorrect.', email };
+  await forget('connexion', `${ip}|${email}`);
   await startSession(profile.id);
   redirect(safeNext(formData.get('next'), HOME_BY_ROLE[profile.role]));
 }
@@ -66,6 +74,7 @@ export async function signupDemo(_prev: SignupResult | null, formData: FormData)
   if (email.endsWith('@demo.yiroplay') || (await db.one<ProfileRow>('profiles', { email: eq(email), select: 'id' }))) {
     return { ok: false, errors: { email: 'Un compte existe déjà avec cette adresse. Connectez-vous.' }, values };
   }
+  if (!(await allow('inscription', await clientIp(), 30, 3600))) return { ok: false, errors: { form: 'Trop d’inscriptions depuis cette connexion. Réessayez dans une heure.' }, values };
   let userId: string;
   try {
     userId = (await auth.createUser(email, password)).id;

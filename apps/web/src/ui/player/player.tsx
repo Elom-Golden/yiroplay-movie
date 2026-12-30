@@ -10,8 +10,10 @@ import { ArrowLeft, Check, Gauge, Info, ListVideo, LoaderCircle, Lock, Maximize,
 import type { PlaybackEvent } from '@/app/api/lecture/route';
 import { AD_SPOTS, type AdSpot, type MediaSource } from '@/data/media';
 import { dueBreak, needsPreroll, pickSpots, type AdBreak } from '@/domain/ads';
+import { formatBytes, qualityForBudget } from '@/domain/data-budget';
 import { formatClock } from '@/domain/playback';
 import { t } from '@/i18n/fr';
+import { BudgetPicker, countBytes, readBudget, remainingBytes, sessionBytes } from '../data-budget-client';
 import { Button, PlayIcon, cn } from '../primitives';
 import { AdBreakView, type AdEventKind } from './ad-break';
 import { EndScreen, type NextUp, type PosterInfo } from './end-screen';
@@ -67,6 +69,8 @@ export function Player({ work, episode, episodes, media, startAtSec, workDuratio
   const hideTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const creditsDismissed = useRef(false);
   const slowShown = useRef(false);
+  const cap = useRef<string | null>(null); // plafond choisi (économie de données, connexion lente)
+  const budgetIgnored = useRef(false);
 
   const [attempt, setAttempt] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -89,6 +93,8 @@ export function Player({ work, episode, episodes, media, startAtSec, workDuratio
   const [denied, setDenied] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
   const [canPip, setCanPip] = useState(false);
+  const [budget, setBudget] = useState<{ reached: string | null; quality: string | null }>({ reached: null, quality: null });
+  const [used, setUsed] = useState(0);
 
   const ratio = workDurationSec / media.durationSec;
   const backHref = `/oeuvre/${work.slug}`;
@@ -149,9 +155,30 @@ export function Player({ work, episode, episodes, media, startAtSec, workDuratio
   const adEvent = useCallback((spotId: string, kind: AdEventKind) => { void post({ type: 'ad', workId: work.id, spotId, breakKind: ad?.brk.kind ?? 'preroll', kind }); }, [work.id, ad]);
 
   // ---------------------------------------------------------------- source vidéo
-  const applyCap = useCallback((label: string | null) => {
+  /** Plafond effectif de la qualité automatique : le plus bas entre le choix du spectateur et son budget data. */
+  const applyCap = useCallback((label: string | null = cap.current) => {
+    cap.current = label;
     const h = hls.current;
-    if (h) h.autoLevelCapping = label ? h.levels.findIndex((l) => l.name === label) : -1;
+    if (!h?.levels.length) return;
+    const rank = (name: string) => h.levels.findIndex((l) => l.name === name);
+    const left = budgetIgnored.current ? null : remainingBytes();
+    const v = video.current;
+    const paid = v?.buffered.length ? v.buffered.end(v.buffered.length - 1) : position.current; // déjà téléchargé
+    const fit = left === null ? null : qualityForBudget(left, media.durationSec - Math.max(paid, position.current)).quality;
+    const limits = [label, fit].filter((x) => x !== null).map(rank).filter((i) => i >= 0);
+    h.autoLevelCapping = limits.length ? Math.min(...limits) : -1;
+    setBudget((b) => (b.quality === fit ? b : { ...b, quality: fit }));
+  }, [media.durationSec]);
+
+  /** Vérifie le budget ; true s'il est épuisé (la lecture et le téléchargement s'arrêtent). */
+  const overBudget = useCallback(() => {
+    const left = budgetIgnored.current ? null : remainingBytes();
+    if (left === null || left > 0) return false;
+    hls.current?.stopLoad();
+    video.current?.pause();
+    setMenu(null);
+    setBudget((b) => ({ ...b, reached: formatBytes((readBudget().limitMo ?? 0) * 1e6) }));
+    return true;
   }, []);
 
   // « Effect Event » : un rafraîchissement de la page (réaction J'aime…) ne doit pas recharger la vidéo.
@@ -175,8 +202,15 @@ export function Player({ work, episode, episodes, media, startAtSec, workDuratio
       h.on(HlsLib.Events.MANIFEST_PARSED, () => {
         setLevels(h.levels.map((l) => l.name ?? `${l.height}p`));
         const saver = readPrefs().saver || (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
-        if (saver) { h.autoLevelCapping = h.levels.findIndex((l) => l.name === SAVER_LABEL); setQuality('saver'); }
-        onReady();
+        if (saver) setQuality('saver');
+        applyCap(saver ? SAVER_LABEL : null);
+        setUsed(sessionBytes());
+        if (!overBudget()) onReady();
+      });
+      h.on(HlsLib.Events.FRAG_LOADED, (_e, d) => {
+        countBytes(d.frag.stats.loaded);
+        setUsed(sessionBytes());
+        if (!overBudget()) applyCap();
       });
       h.on(HlsLib.Events.LEVEL_SWITCHED, (_e, d) => setCurrentLevel(h.levels[d.level]?.name ?? ''));
       h.on(HlsLib.Events.ERROR, (_e, d) => {
@@ -195,7 +229,7 @@ export function Player({ work, episode, episodes, media, startAtSec, workDuratio
       hls.current?.destroy();
       hls.current = null;
     };
-  }, [media.src, attempt]); // `attempt` relance après une erreur
+  }, [media.src, attempt, applyCap, overBudget]); // `attempt` relance après une erreur
 
   const retry = useCallback(() => { setFailure(null); setWaiting(true); setAttempt((n) => n + 1); }, []);
   useEffect(() => {
@@ -294,7 +328,7 @@ export function Player({ work, episode, episodes, media, startAtSec, workDuratio
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (ad || end || failure || denied || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (ad || end || failure || denied || budget.reached || e.ctrlKey || e.metaKey || e.altKey) return;
       const el = e.target instanceof HTMLElement ? e.target : null;
       if (el?.closest('input')) return;
       const k = e.key.toLowerCase();
@@ -310,7 +344,7 @@ export function Player({ work, episode, episodes, media, startAtSec, workDuratio
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [ad, end, failure, denied, menu, toggle, seek, toggleFullscreen, toggleMute, wake]);
+  }, [ad, end, failure, denied, budget.reached, menu, toggle, seek, toggleFullscreen, toggleMute, wake]);
 
   const onTime = () => {
     const v = video.current;
@@ -347,7 +381,21 @@ export function Player({ work, episode, episodes, media, startAtSec, workDuratio
     ? { href: `/lecture/${work.slug}?episode=${nextEp.id}`, kicker: t.player.nextEpisode, title: `S${nextEp.season} É${nextEp.number} · ${nextEp.title}`, synopsis: '' }
     : suggestions[0] ? { href: `/lecture/${suggestions[0].slug}`, kicker: t.player.nextUp, title: suggestions[0].title, synopsis: suggestions[0].synopsis } : null;
 
-  const overlay = !!(ad || end || failure || denied);
+  // Réglage changé pendant la lecture : le nouveau budget s'applique tout de suite.
+  useEffect(() => {
+    const onChange = () => { if (hls.current?.levels.length && !overBudget()) applyCap(); };
+    window.addEventListener('yp-data', onChange);
+    return () => window.removeEventListener('yp-data', onChange);
+  }, [applyCap, overBudget]);
+  const ignoreBudget = () => {
+    budgetIgnored.current = true;
+    setBudget({ reached: null, quality: null });
+    applyCap();
+    hls.current?.startLoad(position.current);
+    begin();
+  };
+
+  const overlay = !!(ad || end || failure || denied || budget.reached);
   const showControls = !overlay && (active || !playing || !!menu);
   const iconBtn = 'flex size-11 shrink-0 items-center justify-center rounded-full text-ivory transition hover:bg-white/12';
 
@@ -463,6 +511,15 @@ export function Player({ work, episode, episodes, media, startAtSec, workDuratio
                       options={[['auto', quality === 'auto' && currentLevel ? `${t.player.auto} (${currentLevel})` : t.player.auto], ...[...levels].sort((a, b) => parseInt(b) - parseInt(a)).map((l) => [l, l] as [string, string]), ['saver', t.player.saver]]} />
                   ) : <div><MenuTitle icon={<Gauge />}>{t.player.quality}</MenuTitle><p className="px-2 text-[13px] text-sand">{t.player.nativeQuality}</p></div>}
                 </div>
+                <div className="mt-4 border-t border-line pt-3">
+                  <MenuTitle icon={<Gauge />}>{t.data.title}</MenuTitle>
+                  {levels.length ? (
+                    <div className="px-2">
+                      <p className="mb-2.5 text-[12.5px] text-sand">{t.data.usedNow} : <b className="text-ivory" data-testid="data-seance">{formatBytes(used)}</b>{budget.quality && <span className="block text-amber">{t.data.capped(budget.quality)}</span>}</p>
+                      <BudgetPicker compact />
+                    </div>
+                  ) : <p className="px-2 text-[12.5px] text-sand">{t.data.native}</p>}
+                </div>
                 <p className="mt-4 flex gap-2 border-t border-line pt-3 text-[12px] leading-relaxed text-sand"><Info className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />{t.player.demoVideoWhy(work.audio.join(', '), work.subtitles.join(', '))}</p>
               </>
             )}
@@ -494,6 +551,13 @@ export function Player({ work, episode, episodes, media, startAtSec, workDuratio
         <State icon={<WifiOff className="text-danger-text" />} title={t.player.errorTitle} text={`${failure.kind === 'network' ? t.player.errorNetwork(formatClock(failure.at)) : t.player.errorMedia} ${t.player.errorCode} : ${failure.kind === 'network' ? 'RES-01' : 'MED-01'}`}>
           <Button size="sm" autoFocus onClick={retry}><RefreshCw className="size-4" aria-hidden="true" /> {t.player.retry}</Button>
           <Button size="sm" variant="secondary" onClick={() => void go(backHref)}>{t.player.backToWork}</Button>
+        </State>
+      )}
+
+      {budget.reached && !denied && !failure && (
+        <State icon={<Gauge className="text-amber" />} title={t.data.reachedTitle} text={t.data.reached(budget.reached)}>
+          <Button size="sm" autoFocus onClick={() => void go(backHref)}>{t.data.stop}</Button>
+          <Button size="sm" variant="secondary" onClick={ignoreBudget}>{t.data.goOn}</Button>
         </State>
       )}
 

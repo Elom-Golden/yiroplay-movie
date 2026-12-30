@@ -20,13 +20,14 @@ SESSION_SECRET=<32 caractères aléatoires minimum>
 npm run dev
 ```
 
-Autres commandes : `npm run build`, `npm test` (règles métier, 50 tests), `npm run lint`, `npm run typecheck`.
+Autres commandes : `npm run build`, `npm test` (règles métier, 63 tests), `npm run lint`, `npm run typecheck`.
 
 Parcours de bout en bout (Playwright installé sur la machine ; **écrit dans la base de démo puis la réinitialise**) :
 
 ```bash
 BASE=http://localhost:3000 node e2e/parcours.mjs   # lots 1, 2, 5, 6
 BASE=http://localhost:3000 node e2e/lecteur.mjs    # lot 3 : lecteur et publicité
+BASE=http://localhost:3000 node e2e/achats.mjs     # lot 4 : achats simulés, cadeaux, budget data, limites
 ```
 
 ## Architecture
@@ -36,6 +37,7 @@ BASE=http://localhost:3000 node e2e/lecteur.mjs    # lot 3 : lecteur et publicit
 | `src/domain/` | Règles métier en TypeScript pur : accès, location, publicité, tarifs, statuts de production, **fiche de soumission** (`submission.ts`), **statistiques simulées et revenus estimés** (`stats.ts`). Réutilisables par une API et l'application mobile. Testées. |
 | `src/data/` | Catalogue de référence (48 œuvres fictives) et données de référence (pays, langues, genres). |
 | `src/services/` | Accès aux données, **serveur uniquement** : `db.ts` (API REST Supabase, sans SDK), `session.ts` (cookie signé, état personnel en base), `guards.ts` (contrôles par rôle), `catalog.ts` (catalogue de référence + productions publiées + réglages admin, mis en cache et invalidé à chaque modification), `productions.ts`. |
+| `src/services/payments.ts` | Paiements **simulés** : prix recalculé par le serveur, effets (abonnement, location, cadeau) appliqués en une seule fois par des fonctions SQL. Aucun numéro ne quitte le navigateur. Avec `notifications.ts` (messages et rappels) et `rate-limit.ts` (limites de tentatives). |
 | `src/ui/` | Système de design de la piste 2 « Crépuscule » (jetons dans `src/app/globals.css`) ; `dashboard.tsx` pour les espaces de gestion. |
 | `src/ui/player/` | Lecteur : `player.tsx`, coupures (`ad-break.tsx`), fin de lecture, bande-annonce animée. Suivi envoyé à `/api/lecture`. |
 | `src/data/media.ts` | Vidéos libres (crédit, licence) et spots fictifs. Listes HLS et spots fabriqués par `scripts/media/`. |

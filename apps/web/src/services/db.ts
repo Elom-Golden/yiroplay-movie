@@ -44,6 +44,20 @@ async function call<T>(path: string, init: RequestInit & { headers?: Record<stri
   return body as T;
 }
 
+/** Table, colonne ou fonction absente : une migration SQL n'a pas encore été exécutée. */
+export const isMissing = (e: unknown) => e instanceof DbError && ['PGRST202', 'PGRST204', 'PGRST205', '42P01', '42703', '42883'].includes(e.code ?? '');
+
+/** Résultat de repli quand la migration indiquée manque : la page reste utilisable, le journal le signale. */
+export async function optional<T>(p: Promise<T>, fallback: T, migration: string): Promise<T> {
+  try {
+    return await p;
+  } catch (e) {
+    if (!isMissing(e)) throw e;
+    console.warn(`[base] migration ${migration} non appliquée`);
+    return fallback;
+  }
+}
+
 /** Encode une valeur pour un filtre PostgREST : eq.<valeur> */
 export const eq = (v: string | number | boolean) => `eq.${encodeURIComponent(String(v))}`;
 export const inList = (vs: (string | number)[]) => `in.(${vs.map((v) => `"${String(v).replace(/"/g, '')}"`).map(encodeURIComponent).join(',')})`;

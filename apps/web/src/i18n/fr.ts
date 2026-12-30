@@ -53,6 +53,41 @@ export const fr = {
     deniedTitle: 'Lecture indisponible', expiredTitle: 'Votre location a expiré', expiredText: (w: string) => `La période d’accès à « ${w} » est terminée.`, deniedPremium: 'Cette œuvre est réservée aux abonnés Premium.', deniedRent: 'Cette œuvre est disponible à la location.', deniedBoth: 'Cette œuvre est incluse dans Premium ou disponible à la location.', deniedCountry: 'Cette œuvre n’est pas diffusée dans votre pays (simulé).', deniedOther: 'Vos droits ont changé pendant la lecture. Revenez à la fiche pour voir les options.',
     trailerNote: 'Bande-annonce de démonstration · animation sans son', trailerEnd: 'Bientôt sur vos écrans', soonOn: 'Sur Yiroplay Movie',
   },
+  premium: {
+    title: 'Le cinéma africain,', accent: 'sans interruption', sub: 'Payez à la soirée, à la semaine, au mois ou à l’année avec Mobile Money ou carte. Sans engagement.',
+    demo: 'Prix de démonstration — aucun paiement réel', best: 'Le plus choisi', choose: (p: string) => `Choisir ${p}`, extend: (p: string) => `Ajouter ${p}`,
+    perks: ['Catalogue Premium et exclusivités', 'Aucune publicité', 'Qualité HD si disponible', '−20 % sur les locations'],
+    dayPerks: ['Tout le catalogue Premium', 'Aucune publicité', 'Commence dès le paiement'],
+    active: (d: string) => `Votre Premium est actif jusqu’au ${d}. Les jours achetés s’ajoutent à la suite.`, dayIncluded: 'Déjà inclus dans votre abonnement',
+    noAuto: 'Aucun prélèvement automatique : nous vous rappelons l’échéance dans l’application, vous renouvelez si vous le souhaitez.', renew: (p: string, m: string) => `Renouveler · ${p} avec ${m}`, gift: 'Offrir Premium à un proche',
+  },
+  rental: {
+    kicker: 'Location', start: '30 jours pour commencer', access: '48 h d’accès dès le premier lancement', screens: 'Sur tous vos écrans', price: 'Prix de location', discount: (p: number) => `Réduction Premium −${p} %`, total: 'Total',
+    rentFor: (p: string) => `Louer pour ${p}`, cancel: 'Annuler', gift: 'Offrir ce film à un proche',
+    premiumHint: 'Abonné Premium ? −20 % sur les locations éligibles.', again: 'Louer à nouveau', none: 'Aucune location', noneHint: 'Louez un film à l’unité, sans abonnement.', offered: 'Offert',
+  },
+  refused: {
+    already_premium: 'Votre abonnement comprend déjà cette formule.', already_rented: 'Vous avez déjà loué cette œuvre : votre location est encore active.', not_rentable: 'Cette œuvre n’est pas proposée à la location.',
+    not_in_country: 'Cette œuvre n’est pas diffusée dans votre pays (simulé).', included: 'Cette œuvre est déjà incluse dans votre abonnement Premium.', unavailable: 'La base de démonstration n’est pas à jour : les paiements simulés sont indisponibles.',
+  },
+  pay: {
+    title: 'Paiement', method: 'Moyen de paiement', phoneNote: 'Numéro fictif proposé pour la démonstration. Il n’est ni envoyé ni enregistré.', phoneError: 'Saisissez un numéro togolais à 8 chiffres, par exemple 90 12 34 56.', cardNote: 'En démonstration, aucun numéro de carte n’est demandé.',
+    payAmount: (a: string) => `Payer ${a}`, waitTitle: 'Validez sur votre téléphone', waitCardTitle: 'Vérification de la carte', waitCard: 'La page sécurisée de votre banque s’ouvrirait ici.', waitNote: 'Démo : la validation est simulée automatiquement, rien n’est débité.', cancel: 'Annuler', simulateRefusal: 'Simuler un refus de l’opérateur',
+    failTitle: 'Paiement non abouti', fail: { refused: 'L’opérateur a refusé la demande (simulation). Vérifiez votre solde ou choisissez un autre moyen.', timeout: 'La demande a expiré avant d’être validée.', already_rented: 'Vous avez déjà une location active pour cette œuvre.' }, notCharged: 'Aucun montant n’a été débité.', retry: 'Réessayer', change: 'Changer de moyen de paiement',
+    okPremium: 'Bienvenue dans Premium', okRental: 'Bonne séance', okGift: 'Votre cadeau est prêt', confirmed: 'Paiement de démonstration confirmé.', watch: 'Commencer à regarder', explore: 'Explorer le catalogue', cancelled: 'Paiement annulé',
+  },
+  gift: {
+    title: 'Offrir un film', intro: 'Payez la séance d’un proche, où qu’il soit. Vous recevez un lien à lui envoyer par WhatsApp ou SMS.', what: 'Que voulez-vous offrir ?', film: 'Un film en location', filmDetail: '30 jours pour commencer, 48 h pour regarder', filmNone: 'Choisir un film…',
+    recipient: 'Son prénom (facultatif)', message: 'Un mot pour accompagner le cadeau (facultatif)', next: 'Continuer vers le paiement', share: 'Envoyez ce lien à votre proche. Il fonctionne une seule fois et reste valable 90 jours.', whatsapp: 'Envoyer par WhatsApp', copy: 'Copier le lien', copied: 'Lien copié',
+    from: (n: string) => `${n} vous offre`, claim: 'Recevoir mon cadeau', signup: 'Créer un compte gratuit', login: 'J’ai déjà un compte', signupNote: 'Il faut un compte gratuit pour recevoir le cadeau. Aucun paiement ne vous sera demandé.',
+    claimError: { missing: 'Ce cadeau est introuvable.', mine: 'Vous avez déjà reçu ce cadeau.', taken: 'Ce cadeau a déjà été utilisé.', expired: 'Ce cadeau a expiré.', own: 'C’est vous qui offrez ce cadeau : envoyez le lien à votre proche.', already_rented: 'Vous avez déjà une location active pour ce film. Gardez le lien : il restera valable après.', not_in_country: 'Ce film n’est pas diffusé dans votre pays (simulé).', slow: 'Trop d’essais. Réessayez dans une heure.' },
+  },
+  notices: { title: 'Notifications', readAll: 'Tout marquer comme lu', none: 'Aucune notification', noneHint: 'Vos paiements, vos cadeaux et les rappels d’échéance apparaîtront ici.', note: 'Affichées dans l’application uniquement : aucun SMS ni e-mail n’est envoyé.' },
+  data: {
+    title: 'Budget data', intro: 'Fixez une limite : la qualité s’adapte pour que vous puissiez finir votre film.', estimate: 'Données estimées', perEpisode: 'par épisode', setBudget: 'Fixer mon budget', none: 'Aucune limite', session: 'Par séance', month: 'Par mois', limit: 'Limite', used: 'Utilisé ce mois-ci', usedNow: 'Cette séance', reset: 'Remettre le compteur à zéro',
+    deviceNote: 'Mesuré et enregistré sur cet appareil uniquement. Les publicités et les images du site ne sont pas comptées.', estimateNote: 'Estimation au débit des vidéos de démonstration.',
+    reachedTitle: 'Votre budget data est atteint', reached: (l: string) => `Vous avez utilisé les ${l} que vous aviez fixés. La lecture est en pause.`, goOn: 'Continuer sans limite', stop: 'Arrêter ici', capped: (q: string) => `Qualité limitée à ${q} pour respecter votre budget`, native: 'Votre navigateur gère lui-même la vidéo : la mesure n’est pas disponible.',
+  },
   footer: { prototype: 'Démonstration — aucun service réel', legal: 'Contenus fictifs à des fins de démonstration.' },
 } as const;
 
