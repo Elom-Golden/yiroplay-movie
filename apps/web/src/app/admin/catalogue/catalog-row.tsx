@@ -8,7 +8,7 @@ import { Button, PosterArt, cn } from '@/ui/primitives';
 
 const ACCESS: [AccessMode, string][] = [['free', 'Gratuit'], ['premium', 'Premium'], ['rental', 'Location'], ['premium_or_rental', 'Premium ou location']];
 
-export function CatalogRow({ work, hidden, meta }: { work: { id: string; slug: string; title: string; access: AccessMode; rentalPrice: number; palette: [string, string, string]; artStyle: 'sun' | 'silh' | 'beam' | 'ring' | 'bands' | 'letter' | 'wave'; poster?: { portrait: string; landscape: string; phone: string } }; hidden: boolean; meta: string }) {
+export function CatalogRow({ work, hidden, meta }: { work: { id: string; slug: string; title: string; access: AccessMode; rentalPrice: number; palette: [string, string, string]; artStyle: 'sun' | 'silh' | 'beam' | 'ring' | 'bands' | 'letter' | 'wave' }; hidden: boolean; meta: string }) {
   const [state, action, pending] = useActionState(updateCatalogEntry, null);
   const sel = 'h-9 rounded-full border border-line-2 bg-white/4 px-3 text-[12.5px] outline-none focus:border-ember [&>option]:bg-night';
   return (

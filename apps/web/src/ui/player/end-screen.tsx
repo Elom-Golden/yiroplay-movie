@@ -7,7 +7,7 @@ import { Button, PlayIcon, PosterArt } from '../primitives';
 import { Reactions } from '../work-actions-client';
 
 export interface NextUp { href: string; kicker: string; title: string; synopsis: string }
-export type PosterInfo = Pick<Work, 'slug' | 'title' | 'palette' | 'artStyle' | 'poster'>;
+export type PosterInfo = Pick<Work, 'slug' | 'title' | 'palette' | 'artStyle'>;
 
 const COUNTDOWN_SEC = 8;
 

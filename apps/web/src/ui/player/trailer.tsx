@@ -8,7 +8,7 @@ import type { Work } from '@/domain/types';
 import { t } from '@/i18n/fr';
 import { Button, ButtonLink, PlayIcon, PosterArt } from '../primitives';
 
-interface TrailerWork extends Pick<Work, 'title' | 'palette' | 'artStyle' | 'poster' | 'synopsis' | 'year'> { country: string; genre: string; director: string | null }
+interface TrailerWork extends Pick<Work, 'title' | 'palette' | 'artStyle' | 'synopsis' | 'year'> { country: string; genre: string; director: string | null }
 
 const SCENE_SEC = 4.2;
 

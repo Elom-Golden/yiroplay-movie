@@ -33,7 +33,7 @@ export default function WatchPage(props: PageProps<'/lecture/[slug]'>) {
   );
 }
 
-const card = (w: Work) => ({ slug: w.slug, title: w.title, palette: w.palette, artStyle: w.artStyle, poster: w.poster });
+const card = (w: Work) => ({ slug: w.slug, title: w.title, palette: w.palette, artStyle: w.artStyle });
 
 async function Watch({ params, searchParams }: PageProps<'/lecture/[slug]'>) {
   const [{ slug }, query] = await Promise.all([params, searchParams]);

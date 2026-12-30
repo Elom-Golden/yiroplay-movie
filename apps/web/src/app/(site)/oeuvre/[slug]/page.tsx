@@ -48,7 +48,7 @@ async function WorkContent({ params }: { params: PageProps<'/oeuvre/[slug]'>['pa
     <>
       <section className="relative overflow-hidden" aria-label={work.title}>
         <div className="absolute inset-0" style={{ background: `radial-gradient(70% 60% at 75% 10%, ${work.palette[1]}77, transparent 70%)` }} />
-        <div className="absolute inset-y-0 right-0 w-full lg:left-[30%]"><PosterArt work={work} landscape hero /></div>
+        <div className="absolute inset-y-0 right-0 w-full lg:left-[30%]"><PosterArt work={work} landscape /></div>
         <div className="absolute inset-0 bg-[linear-gradient(0deg,#0F0D16_2%,rgba(15,13,22,.45)_60%,rgba(15,13,22,.6)_100%)] lg:bg-[linear-gradient(90deg,rgba(15,13,22,.97)_0%,rgba(15,13,22,.75)_40%,rgba(15,13,22,.1)_75%),linear-gradient(0deg,#0F0D16_0%,rgba(15,13,22,0)_50%)]" />
         <div className="relative z-10 px-5 pb-10 pt-56 sm:px-10 lg:px-16 lg:pb-14 lg:pt-16">
           <div className="max-w-[720px]">

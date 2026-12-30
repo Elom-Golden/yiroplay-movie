@@ -2685,27 +2685,15 @@ const SEED: Seed[] = [
  }
 ];
 
-/** Film d'animation original (2026) : la vidéo lue est bien celle de l'œuvre. Fabrication : scripts/media/premier-regard/. */
-const PREMIER_REGARD: Work = {
-  id: 'premier-regard', slug: 'premier-regard', title: 'Premier regard, premier danger scolaire',
-  type: 'court-metrage', format: 'court', labels: ['original', 'nouveaute'], genres: ['Animation', 'Comédie'], country: 'TG', year: 2026, durationMin: 3,
-  synopsis: 'Joël, élève modèle de Seconde, arrive en avance à son TD de maths. Une camarade est déjà au tableau. Un « Bonsoir », un bic prêté, un fou rire : l’année scolaire va être longue. Très longue.',
-  audioLanguages: ['Français'], subtitleLanguages: ['Français', 'Anglais'], ageRating: 'TP', access: 'free', territories: ['WORLD'],
-  credits: [{ personId: 'joel', role: 'scenario' }], producerId: 'yiroplay',
-  palette: ['#FFC46B', '#D9603A', '#3C2A63'], artStyle: 'sun', poster: { portrait: '/demo/premier-regard/affiche.jpg', landscape: '/demo/premier-regard/paysage.jpg', phone: '/demo/premier-regard/telephone.jpg' },
-  popularity: 990, publishedAt: '2026-12-30T12:00:00.000Z', status: 'published',
-};
-
-export const WORKS: Work[] = [PREMIER_REGARD, ...SEED.map(({ rentalTier, seasons, ...w }, i) => ({
+export const WORKS: Work[] = SEED.map(({ rentalTier, seasons, ...w }, i) => ({
   ...w,
   seasons: seasons ?? undefined,
   rental: rentalTier ? defaultRentalTerms(rentalTier) : undefined,
   publishedAt: new Date(Date.UTC(2026, 11, 20) - i * 86_400_000 * 3).toISOString(),
   status: 'published' as const,
-}))];
+}));
 
 export const PEOPLE: Person[] = [
- { id: 'joel', name: 'Joël' },
  {
   "id": "kossi-amedzro",
   "name": "Kossi Amedzro"
@@ -2993,7 +2981,6 @@ export const PEOPLE: Person[] = [
 ];
 
 export const PRODUCERS = [
-  { id: 'yiroplay', name: 'Yiroplay Movie', city: 'Lomé' },
   { id: 'lagune-films', name: 'Lagune Films', city: 'Lomé' },
   { id: 'studio-teranga', name: 'Studio Teranga', city: 'Dakar' },
   { id: 'bafang-pictures', name: 'Bafang Pictures', city: 'Douala' },

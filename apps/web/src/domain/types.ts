@@ -84,8 +84,6 @@ export interface Work {
   /** Palette de l'affiche provisoire : [clair, moyen (ambiance), sombre]. */
   palette: [string, string, string];
   artStyle: 'sun' | 'silh' | 'beam' | 'ring' | 'bands' | 'letter' | 'wave';
-  /** Affiche dessinée, à la place de la composition abstraite. */
-  poster?: { portrait: string; landscape: string; phone: string };
   popularity: number;
   publishedAt: ISODate;
   status: ProductionStatus;

@@ -23,10 +23,6 @@
 | **6 bis · Administration commerciale** | Formules et tarifs, campagnes publicitaires, territoires et taxonomie administrables | ⏳ | Lot 4 (abonnements) |
 | **7 · Qualité et mise en ligne** | Tests de bout en bout (Playwright), accessibilité, performances, vérification responsive, guide d'utilisation, **mise en production après votre confirmation** | ⏳ | Lots 2 à 6 |
 
-## Film original — ajouté le 30/12
-
-*Premier regard, premier danger scolaire* (3 min 20) : film d'animation d'après une histoire de Joël, gratuit, tous publics, visible partout. Première œuvre dont la vidéo est bien celle de la fiche. Images, musique, bruitages et voix produits par ordinateur ; sous-titres français et anglais. Fabrication : `apps/web/scripts/media/premier-regard/`.
-
 ## Lot 4 enrichi — développé le 30/12
 
 **Base** : `0003_lecture.sql` et `0004_paiements.sql` appliquées dans Supabase le 30/12. Sans la seconde, le reste du site fonctionne, mais tout achat simulé affiche « La base de démonstration n'est pas à jour ».
