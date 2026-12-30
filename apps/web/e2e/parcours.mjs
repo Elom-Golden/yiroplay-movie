@@ -362,8 +362,9 @@ await check('Réinitialisation : comptes créés supprimés, œuvre publiée ret
   await v.page.fill('#login-password', 'motdepasse-demo');
   await v.page.getByRole('button', { name: 'Se connecter' }).click();
   await v.page.getByText('Adresse e-mail ou mot de passe incorrect.').waitFor();
-  const res = await v.page.goto(`${BASE}/oeuvre/${slug}`);
-  assert(res.status() === 404 || (await v.page.locator('body').innerText()).includes('introuvable'), 'œuvre publiée toujours visible');
+  await v.page.goto(`${BASE}/oeuvre/${slug}`);
+  // la page arrive en plusieurs morceaux : attendre la réponse au lieu de lire l'écran de chargement
+  await v.page.getByText(/introuvable/).first().waitFor();
   await go(v.page, '/oeuvre/harmattan');
   await v.page.getByRole('heading', { name: /Harmattan/ }).first().waitFor();
   await v.ctx.close();
