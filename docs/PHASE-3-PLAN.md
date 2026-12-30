@@ -16,8 +16,8 @@
 |---|---|---|---|
 | **1 · Socle et espace spectateur** | Next.js 16, système de design, règles métier (21 tests), catalogue fictif de 48 œuvres, accueil, catalogue filtrable, fiche avec actions selon les droits, recherche, Explorer l'Afrique, Ma liste, réactions, compte, connexion (4 comptes de démo), inscription simulée, pays simulé | ✅ Livré (21/12) | — |
 | **2 · Données partagées** | Supabase : comptes (Supabase Auth), tables (comptes, producteurs, Ma liste, progression, réactions, locations, productions, historique, réglages du catalogue), sécurité par rôle, données de démonstration, **réinitialisation**, parcours multi-appareils (Q34) | ✅ Livré (21/12) | — |
-| **3 · Lecteur et publicité** | Lecteur compatible HLS, vidéos libres créditées, reprise de lecture, audio / sous-titres / qualité, coupures publicitaires selon les règles Q17, fin de lecture, erreurs et connexion lente, bandes-annonces animées | ✅ Développé (30/12) ; migration 0003 à appliquer | — |
-| **4 · Abonnement et location (enrichi)** | Formules Premium, location 30 j / 48 h, parcours Mobile Money simulé (TMoney, Flooz, carte), confirmation et échec, Mes locations, historique, notifications, **pass 24 h, offrir un film ou un abonnement, budget data, premières corrections de sécurité** | ✅ Développé (30/12) ; migrations 0003 et 0004 à appliquer | Lot 2 |
+| **3 · Lecteur et publicité** | Lecteur compatible HLS, vidéos libres créditées, reprise de lecture, audio / sous-titres / qualité, coupures publicitaires selon les règles Q17, fin de lecture, erreurs et connexion lente, bandes-annonces animées | ✅ En ligne (30/12) | — |
+| **4 · Abonnement et location (enrichi)** | Formules Premium, location 30 j / 48 h, parcours Mobile Money simulé (TMoney, Flooz, carte), confirmation et échec, Mes locations, historique, notifications, **pass 24 h, offrir un film ou un abonnement, budget data, premières corrections de sécurité** | ✅ En ligne (30/12) | Lot 2 |
 | **5 · Espace producteur** | Inscription validée par l'administration, tableau de bord, soumission par étapes (film et série), envoi vidéo simulé, aperçu d'affiche, suivi, motif de refus et resoumission, statistiques et revenus « estimation de démonstration » | ✅ Livré (21/12) | — |
 | **6 · Administration** | Tableau de bord, file de validation, examen et refus motivé, publication, catalogue (accès, prix, visibilité), producteurs (validation, refus motivé, suspension), utilisateurs, réinitialisation | ✅ Livré (21/12) | — |
 | **6 bis · Administration commerciale** | Formules et tarifs, campagnes publicitaires, territoires et taxonomie administrables | ⏳ | Lot 4 (abonnements) |
@@ -25,7 +25,7 @@
 
 ## Lot 4 enrichi — développé le 30/12
 
-**À faire avant la mise en ligne :** exécuter `0003_lecture.sql` puis `0004_paiements.sql` dans Supabase (SQL Editor). Sans la seconde, le reste du site fonctionne, mais tout achat simulé affiche « La base de démonstration n'est pas à jour ».
+**Base** : `0003_lecture.sql` et `0004_paiements.sql` appliquées dans Supabase le 30/12. Sans la seconde, le reste du site fonctionne, mais tout achat simulé affiche « La base de démonstration n'est pas à jour ».
 
 **Achats simulés**
 - Formules `/premium` : pass 24 h (200 FCFA), semaine, mois, année. Les jours achetés s'ajoutent à la suite ; renouvellement en un geste, sans prélèvement automatique.
@@ -43,7 +43,7 @@
 
 ## Lot 3 — développé le 30/12
 
-**À faire avant la mise en ligne :** exécuter `apps/web/supabase/migrations/0003_lecture.sql` dans Supabase (SQL Editor). Sans elle, la lecture fonctionne, mais la reprise est approximative (en %), la reprise par épisode n'est pas gardée et les affichages publicitaires ne sont pas comptés.
+**Base** : `0003_lecture.sql` appliquée dans Supabase le 30/12. Sans elle, la lecture fonctionne, mais la reprise est approximative (en %), la reprise par épisode n'est pas gardée et les affichages publicitaires ne sont pas comptés.
 
 **Lecteur** — `/lecture/[œuvre]`
 - Flux HLS en 5 qualités (240p à 1080p), qualité automatique ou choisie, économie de données ; lecture native si le navigateur ne prend pas en charge hls.js.
