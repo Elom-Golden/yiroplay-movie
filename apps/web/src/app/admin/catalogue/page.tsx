@@ -47,7 +47,7 @@ async function Catalog({ searchParams }: PageProps<'/admin/catalogue'>) {
         <Table head={['Œuvre', 'Accès', 'Prix de location', 'Visibilité', '']}>
           {list.map(({ work: w, hidden }) => (
             <CatalogRow key={w.id} hidden={hidden} meta={`${TYPE_LABEL[w.type].one} · ${COUNTRIES[w.country].name} · ${w.year}`}
-              work={{ id: w.id, slug: w.slug, title: w.title, access: w.access, rentalPrice: w.rental?.price.amount ?? 1000, palette: w.palette, artStyle: w.artStyle }} />
+              work={{ id: w.id, slug: w.slug, title: w.title, access: w.access, rentalPrice: w.rental?.price.amount ?? 1000, palette: w.palette, artStyle: w.artStyle, poster: w.poster }} />
           ))}
         </Table>
       </Panel>

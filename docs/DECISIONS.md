@@ -114,6 +114,7 @@ Pays de la démo : Togo, Nigeria, Ghana, Côte d'Ivoire, Sénégal, Cameroun, Af
 |---|---|---|
 | Q44 | **Lot 4 enrichi** choisi comme première étape : abonnement, location, pass 24 h, offrir un film, budget data, premières corrections de sécurité. | ✅ |
 | Q45 | Prix de démonstration du **pass 24 h : 200 FCFA** ; il ouvre aussi la réduction de 20 % sur les locations pendant ces 24 h, comme les autres formules. | 🟡 proposé |
+| Q46 | Couverture visée : la plupart des pays d'**Afrique francophone**, plus la **diaspora** (France, États-Unis, Canada), avec les moyens de paiement mobiles et bancaires de chaque pays. À développer : pays, monnaies, moyens de paiement simulés. | ✅ |
 
 ## Décisions antérieures
 

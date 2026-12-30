@@ -75,6 +75,6 @@ describe('publicité dans le lecteur (Q17)', () => {
 describe('vidéos de démonstration (Q31)', () => {
   it('toutes créditées, et rien de cru pour les œuvres tous publics', () => {
     for (const f of Object.values(DEMO_FILMS)) expect(f.credit).toContain('Blender Foundation');
-    for (const w of WORKS.filter((x) => x.ageRating === 'TP' || x.ageRating === '10+')) expect(mediaFor(w).id).toBe('sintel');
+    for (const w of WORKS.filter((x) => x.id !== 'premier-regard' && (x.ageRating === 'TP' || x.ageRating === '10+'))) expect(mediaFor(w).id).toBe('sintel');
   });
 });

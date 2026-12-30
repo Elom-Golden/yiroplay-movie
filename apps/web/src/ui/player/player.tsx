@@ -402,7 +402,7 @@ export function Player({ work, episode, episodes, media, startAtSec, workDuratio
   return (
     <div className={cn('absolute inset-0 overflow-hidden bg-black', !showControls && !overlay && 'cursor-none')} onPointerMove={(e) => { if (e.pointerType === 'mouse') wake(); }} data-testid="lecteur">
       <video
-        ref={video} playsInline crossOrigin="anonymous" className="size-full object-contain" aria-label={`${t.player.demoVideo} : ${media.title}`}
+        ref={video} playsInline crossOrigin="anonymous" className="size-full object-contain" aria-label={`${media.source === 'original' ? t.player.ownVideo : t.player.demoVideo} : ${media.title}`}
         onClick={() => { if (menu) setMenu(null); else if (matchMedia('(pointer: coarse)').matches) { if (active) setActive(false); else wake(); } else toggle(); }}
         onPlay={() => { setPlaying(true); wake(); }}
         onPause={() => { setPlaying(false); void save(); }}
@@ -520,7 +520,7 @@ export function Player({ work, episode, episodes, media, startAtSec, workDuratio
                     </div>
                   ) : <p className="px-2 text-[12.5px] text-sand">{t.data.native}</p>}
                 </div>
-                <p className="mt-4 flex gap-2 border-t border-line pt-3 text-[12px] leading-relaxed text-sand"><Info className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />{t.player.demoVideoWhy(work.audio.join(', '), work.subtitles.join(', '))}</p>
+                <p className="mt-4 flex gap-2 border-t border-line pt-3 text-[12px] leading-relaxed text-sand"><Info className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />{media.source === 'original' ? t.player.ownVideoWhy : t.player.demoVideoWhy(work.audio.join(', '), work.subtitles.join(', '))}</p>
               </>
             )}
           </div>
@@ -572,6 +572,7 @@ export function Player({ work, episode, episodes, media, startAtSec, workDuratio
 
 /** Crédit obligatoire de la vidéo libre (CC BY 3.0), toujours présent avec les commandes. */
 function Credit({ media, className }: { media: MediaSource; className?: string }) {
+  if (media.source === 'original') return <p className={cn('text-[11px] leading-snug text-sand sm:max-w-[420px] sm:text-right', className)}><b className="text-amber">{t.player.ownVideo}</b> · {media.credit}</p>;
   return (
     <p className={cn('text-[11px] leading-snug text-sand sm:max-w-[420px] sm:text-right', className)}>
       <b className="text-amber">{t.player.demoVideo}</b> · {media.title}, {media.credit}, <a href={media.licenceUrl} target="_blank" rel="noreferrer license" className="underline">{media.licence}</a>

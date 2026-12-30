@@ -83,9 +83,19 @@ export function DemoNote({ children }: { children: ReactNode }) {
 }
 
 // ------------------------------------------------------------------ affiche provisoire (compositions abstraites, cf. PDF §6)
-export function PosterArt({ work, landscape = false }: { work: Pick<Work, 'palette' | 'artStyle' | 'title'>; landscape?: boolean }) {
+export function PosterArt({ work, landscape = false, hero = false }: { work: Pick<Work, 'palette' | 'artStyle' | 'title' | 'poster'>; landscape?: boolean; hero?: boolean }) {
   const [c1, c2, c3] = work.palette;
   const L = 'absolute inset-0';
+  if (work.poster) {
+    // Affiche déjà compressée, servie telle quelle. En tête de fiche : version téléphone, bord gauche fondu sur ordinateur.
+    return (
+      <picture>
+        {hero && <source media="(max-width: 1023px)" srcSet={work.poster.phone} />}
+        <img src={landscape ? work.poster.landscape : work.poster.portrait} alt="" loading={hero ? 'eager' : 'lazy'} decoding="async"
+          className={cn('absolute inset-0 size-full object-cover', hero && 'max-lg:object-top lg:[mask-image:linear-gradient(90deg,transparent,#000_30%)]')} />
+      </picture>
+    );
+  }
   switch (work.artStyle) {
     case 'sun':
       return (
