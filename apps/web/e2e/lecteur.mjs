@@ -191,6 +191,16 @@ await Promise.all([
       await f.page.getByText('Lecture indisponible').waitFor();
       await f.close();
     });
+    await check('Base · migration 0003 appliquée (position enregistrée par épisode)', async () => {
+      const f = await session('free');
+      const saved = await f.page.request.post(`${BASE}/api/lecture`, { data: { type: 'progress', workId: 'yovo', episodeId: 'yovo-s1e1', positionSec: 123 } });
+      assert(saved.status() === 204, `enregistrement : ${saved.status()}`);
+      await f.page.goto(`${BASE}/lecture/yovo-yovo?episode=yovo-s1e1`);
+      const position = f.page.getByTestId('position');
+      await position.waitFor({ state: 'attached' });
+      assert((await position.textContent()) === '2:03', `reprise à ${await position.textContent()} : exécuter supabase/migrations/0003_lecture.sql`);
+      await f.close();
+    });
     await check('Bande-annonce animée, ouverte aux visiteurs', async () => {
       const v = await session(null);
       await v.page.goto(`${BASE}/oeuvre/les-bobines-de-lome`, { waitUntil: 'networkidle' });
