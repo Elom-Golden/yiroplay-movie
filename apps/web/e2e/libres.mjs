@@ -12,6 +12,8 @@ const { SHOTS, ONLY } = process.env;
 const proxy = process.env.HTTPS_PROXY ? { proxy: { server: process.env.HTTPS_PROXY, bypass: 'localhost,127.0.0.1' } } : {};
 const browser = await chromium.launch({ ...proxy, args: ['--autoplay-policy=no-user-gesture-required'] });
 const ctx = await browser.newContext({ viewport: { width: 1440, height: 810 }, locale: 'fr-FR' });
+// Sur le site public : LECTURE_SEULE=1 n'enregistre aucun avancement dans le compte de démonstration.
+if (process.env.LECTURE_SEULE) await ctx.route('**/api/lecture', (r) => r.fulfill({ status: 204 }));
 let failed = 0;
 const errors = [];
 const assert = (c, m) => { if (!c) throw new Error(m); };
