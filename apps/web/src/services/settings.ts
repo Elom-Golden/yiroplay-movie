@@ -48,7 +48,7 @@ export async function getSettings(): Promise<Settings> {
     cacheLife('hours');
   } catch (e) {
     console.warn(isMissing(e) ? `[base] migration ${SETTINGS_MIGRATION} non appliquée` : `[réglages] base indisponible : ${(e as Error).message}`);
-    cacheLife('seconds');
+    cacheLife('minutes'); // « seconds » empêcherait de pré-calculer les pages : la mise en ligne échouerait
     return DEFAULTS;
   }
   const value = (key: string) => rows.find((r) => r.key === key)?.value;
