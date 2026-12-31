@@ -20,12 +20,12 @@
 | **4 · Abonnement et location (enrichi)** | Formules Premium, location 30 j / 48 h, parcours Mobile Money simulé (TMoney, Flooz, carte), confirmation et échec, Mes locations, historique, notifications, **pass 24 h, offrir un film ou un abonnement, budget data, premières corrections de sécurité** | ✅ En ligne (30/12) | Lot 2 |
 | **5 · Espace producteur** | Inscription validée par l'administration, tableau de bord, soumission par étapes (film et série), envoi vidéo simulé, aperçu d'affiche, suivi, motif de refus et resoumission, statistiques et revenus « estimation de démonstration » | ✅ Livré (21/12) | — |
 | **6 · Administration** | Tableau de bord, file de validation, examen et refus motivé, publication, catalogue (accès, prix, visibilité), producteurs (validation, refus motivé, suspension), utilisateurs, réinitialisation | ✅ Livré (21/12) | — |
-| **6 bis · Pays et administration commerciale** | 21 pays et 11 monnaies, moyens de paiement simulés de chaque pays ; tarifs, campagnes publicitaires, pays de diffusion, genres et langues administrables | 🟡 Développé (31/12), script `0005` et mise en ligne à valider | Lot 4 (abonnements) |
+| **6 bis · Pays et administration commerciale** | 21 pays et 11 monnaies, moyens de paiement simulés de chaque pays ; tarifs, campagnes publicitaires, pays de diffusion, genres et langues administrables | ✅ En ligne (31/12) | Lot 4 (abonnements) |
 | **7 · Qualité et mise en ligne** | Tests de bout en bout (Playwright), accessibilité, performances, vérification responsive, guide d'utilisation, **mise en production après votre confirmation** | ⏳ | Lots 2 à 6 |
 
-## Lot 6 bis — développé le 31/12
+## Lot 6 bis — en ligne le 31/12
 
-**Base** : `0005_pays_offres_campagnes.sql` à exécuter dans Supabase **avant** la mise en ligne. La version précédente du site fonctionne avec cette base. Sans le script, le nouveau site reste consultable, mais les achats simulés et les réglages affichent un message.
+**Base** : `0005_pays_offres_campagnes.sql` appliquée dans Supabase le 31/12. La version précédente du site fonctionne avec cette base. Sans le script, le nouveau site reste consultable, mais les achats simulés et les réglages affichent un message.
 
 **Pays et paiements** (`src/domain/markets.ts`)
 - Afrique de l'Ouest : Togo, Bénin, Côte d'Ivoire, Sénégal, Mali, Burkina Faso, Niger, Guinée. Afrique centrale et océan Indien : Cameroun, Gabon, Congo-Brazzaville, Tchad, Centrafrique, RD Congo, Madagascar. Diaspora : France, États-Unis, Canada. Conservés : Nigeria, Ghana, Afrique du Sud.
