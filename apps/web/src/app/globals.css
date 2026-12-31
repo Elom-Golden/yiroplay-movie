@@ -1,0 +1,61 @@
+@import "tailwindcss";
+
+/* Jetons de design — piste 2 « Crépuscule » (PDF v1, annexe « Jetons de design »). */
+@theme {
+  --color-night: #0C0B12;
+  --color-night-2: #0F0D16;
+  --color-surface: #1D1A26;
+  --color-surface-2: #262233;
+  --color-modal: #1A1723;
+  --color-glass: rgb(255 255 255 / 0.05);
+  --color-line: rgb(255 255 255 / 0.08);
+  --color-line-2: rgb(255 255 255 / 0.18);
+  --color-ivory: #FBF7F0;
+  --color-sand: #C9C1B6;
+  --color-taupe: #9A9186;
+  --color-ink: #0B0B0A;
+  --color-green: #3AAA35;
+  --color-green-light: #7FD36B;
+  --color-green-text: #5BD455;
+  --color-green-deep: #1F6B1C;
+  --color-ember: #FF7A1A;
+  --color-amber: #FF9A3D;
+  --color-terracotta: #C2410C;
+  --color-danger: #E5484D;
+  --color-danger-text: #FF8A8D;
+  --color-info-text: #A9B6FF;
+
+  --font-sans: var(--font-montserrat), system-ui, sans-serif;
+
+  --radius-badge: 6px;
+  --radius-field: 12px;
+  --radius-card: 14px;
+  --radius-panel: 16px;
+  --radius-modal: 22px;
+
+  --shadow-cta: 0 8px 28px rgb(255 122 26 / 0.4);
+  --shadow-modal: 0 40px 100px rgb(0 0 0 / 0.7);
+
+  --ease-cine: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --breakpoint-xs: 360px;
+}
+
+@layer base {
+  html { color-scheme: dark; -webkit-text-size-adjust: 100%; }
+  body { background: var(--color-night-2); color: var(--color-ivory); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+  :focus-visible { outline: 3px solid var(--color-amber); outline-offset: 3px; border-radius: 6px; }
+  ::selection { background: rgb(255 122 26 / 0.35); }
+}
+
+@layer components {
+  /* Surtitre en capitales espacées (écho de la ligne « YIROPLAY » du logo) */
+  .kicker { font-weight: 300; font-size: 0.75rem; letter-spacing: 0.38em; text-transform: uppercase; color: var(--color-sand); }
+  .accent { font-style: italic; font-weight: 800; color: var(--color-green-text); }
+  .motif { background-image: url('/brand/motif.png'); background-size: 150px; }
+  .no-scrollbar { scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}

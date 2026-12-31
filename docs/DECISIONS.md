@@ -108,6 +108,19 @@ Pays de la démo : Togo, Nigeria, Ghana, Côte d'Ivoire, Sénégal, Cameroun, Af
 |---|---|---|
 | Q43 | Démo en **FCFA (XOF)** ; **Togo** marché de référence ; architecture **multi-devises** sans conversion automatique ni paiement réel. | ✅ |
 
+## J. Fonctionnalités distinctives (30/12)
+
+| # | Décision | Statut |
+|---|---|---|
+| Q44 | **Lot 4 enrichi** choisi comme première étape : abonnement, location, pass 24 h, offrir un film, budget data, premières corrections de sécurité. | ✅ |
+| Q45 | Prix de démonstration du **pass 24 h : 200 FCFA** ; il ouvre aussi la réduction de 20 % sur les locations pendant ces 24 h, comme les autres formules. | 🟡 proposé |
+| Q46 | Couverture visée : la plupart des pays d'**Afrique francophone**, plus la **diaspora** (France, États-Unis, Canada), avec les moyens de paiement mobiles et bancaires de chaque pays. Développé le 31/12 : 21 pays, 11 monnaies. | ✅ |
+| Q47 | Rubrique **« Films libres »** : 7 vrais films sous licence Creative Commons Attribution, sous leur vrai titre, avec auteurs, licence et source. Sintel et Tears of Steel restent les vidéos des œuvres fictives. Le film d'animation « Premier regard » n'est pas retenu. | ✅ demandé le 30/12 |
+| Q48 | **Tarifs de départ hors zone FCFA** : une grille fictive par monnaie, plus élevée pour la diaspora (formule mensuelle : 6,99 €, 7,49 $ US, 9,99 $ CA), modifiable dans l'administration. | 🟡 proposé |
+| Q49 | Étape **« Langues et découverte »** choisie après la démonstration de base. | ✅ demandé le 31/12 |
+| Q50 | Nom de la rubrique **« Voix du pays »** ; un nom éwé ou mina reste possible. | 🟡 proposé |
+| Q51 | **Trois langues au plus** par personne et par œuvre dans les demandes, pour que la demande garde un sens. | 🟡 proposé |
+
 ## Décisions antérieures
 
 - [ADR 0001](adr/0001-typographie-montserrat.md) — Typographie : Montserrat seule.
