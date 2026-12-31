@@ -21,9 +21,9 @@
 | **5 · Espace producteur** | Inscription validée par l'administration, tableau de bord, soumission par étapes (film et série), envoi vidéo simulé, aperçu d'affiche, suivi, motif de refus et resoumission, statistiques et revenus « estimation de démonstration » | ✅ Livré (21/12) | — |
 | **6 · Administration** | Tableau de bord, file de validation, examen et refus motivé, publication, catalogue (accès, prix, visibilité), producteurs (validation, refus motivé, suspension), utilisateurs, réinitialisation | ✅ Livré (21/12) | — |
 | **6 bis · Pays et administration commerciale** | 21 pays et 11 monnaies, moyens de paiement simulés de chaque pays ; tarifs, campagnes publicitaires, pays de diffusion, genres et langues administrables | ✅ En ligne (31/12) | Lot 4 (abonnements) |
-| **7 · Qualité et mise en ligne** | Tests de bout en bout (Playwright), accessibilité, performances, vérification responsive, guide d'utilisation, **mise en production après votre confirmation** | 🔎 Prêt, en attente de confirmation | Lots 2 à 6 |
+| **7 · Qualité et mise en ligne** | Tests de bout en bout (Playwright), accessibilité, performances, vérification responsive, guide d'utilisation, **mise en production après votre confirmation** | ✅ En ligne (31/12) | Lots 2 à 6 |
 
-## Lot 7 — prêt le 31/12
+## Lot 7 — en ligne le 31/12
 
 - **Accessibilité** : 42 écrans contrôlés en deux tailles (1440 et 320 px) avec axe-core, règles WCAG 2.2 A et AA. 33 défauts au départ, 0 à l'arrivée. Lien « Aller au contenu », noms lisibles, tableaux utilisables au clavier.
 - **Affichage** : plus de débordement à 320 px ; l'en-tête ne se chevauche plus entre 1024 et 1440 px.
