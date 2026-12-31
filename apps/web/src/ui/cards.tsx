@@ -55,7 +55,7 @@ export function ResumeCard({ work, progress, subtitle }: { work: Work; progress:
 }
 
 /** Rangée horizontale défilante. */
-export function Row({ title, sub, href, children }: { title: string; sub?: string; href?: string; children: ReactNode }) {
+export function Row({ title, sub, href, more = t.actions.seeAll, children }: { title: string; sub?: string; href?: string; more?: string; children: ReactNode }) {
   return (
     <section className="mt-9" aria-label={title}>
       <div className="mb-3.5 flex items-baseline gap-3.5 px-5 sm:px-10 lg:px-16">
@@ -63,11 +63,11 @@ export function Row({ title, sub, href, children }: { title: string; sub?: strin
         {sub && <span className="hidden text-[10.5px] font-light uppercase tracking-[0.32em] text-taupe sm:inline">{sub}</span>}
         {href && (
           <Link href={href} className="ml-auto flex items-center gap-1 text-[13px] font-semibold text-sand hover:text-ivory">
-            {t.actions.seeAll} <ChevronRight className="size-4" />
+            {more} <ChevronRight className="size-4" />
           </Link>
         )}
       </div>
-      <div className="no-scrollbar flex gap-3 overflow-x-auto scroll-smooth px-5 pb-6 pt-1 sm:gap-4 sm:px-10 lg:px-16">{children}</div>
+      <div className="no-scrollbar relative flex gap-3 overflow-x-auto scroll-smooth px-5 pb-6 pt-1 sm:gap-4 sm:px-10 lg:px-16">{children}</div>
     </section>
   );
 }

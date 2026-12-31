@@ -9,6 +9,7 @@ import { estimateBytes, formatBytes } from '@/domain/data-budget';
 import { creditName, getProducer, getWork, listWorks } from '@/services/catalog';
 import { PosterCard, Row } from '@/ui/cards';
 import { AccessBadge, LabelBadge, PlayIcon, PosterArt, SplitTitle } from '@/ui/primitives';
+import { VoicesCard } from '@/ui/voices';
 import { WorkActions } from '@/ui/work-actions';
 import { formatDuration } from '@/ui/format';
 import { t } from '@/i18n/fr';
@@ -87,6 +88,7 @@ async function WorkContent({ params }: { params: PageProps<'/oeuvre/[slug]'>['pa
             {(['240p', '360p', work.freeLicence?.maxQuality ?? '1080p'] as const).map((q) => <span key={q}>{q} : <b className="text-ivory">{formatBytes(estimateBytes(work.durationMin * 60, q))}</b></span>)}
             <Link href="/compte/donnees" className="font-semibold text-amber underline underline-offset-4">{t.data.setBudget}</Link>
           </div>
+          <Suspense fallback={null}><VoicesCard work={work} /></Suspense>
           {work.freeLicence && (
             <p className="mt-4 rounded-panel border border-line bg-white/4 px-4 py-3 text-[13px] leading-relaxed text-sand">
               <b className="text-ivory">{t.detail.licence}</b> · {t.detail.licenceText} <a href={work.freeLicence.licenceUrl} target="_blank" rel="noreferrer license" className="font-semibold text-amber underline underline-offset-4">{work.freeLicence.licence}</a>. {work.freeLicence.credit}. <a href={work.freeLicence.sourceUrl} target="_blank" rel="noreferrer" className="font-semibold text-amber underline underline-offset-4">{t.detail.licenceSource}</a>

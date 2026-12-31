@@ -16,6 +16,7 @@ const NAV: NavItem[] = [
   { href: '/admin/publicite', label: 'Publicité', icon: 'Megaphone' },
   { href: '/admin/pays', label: 'Pays et diffusion', icon: 'Globe' },
   { href: '/admin/taxonomie', label: 'Genres et langues', icon: 'Languages' },
+  { href: '/admin/demande', label: 'Carte de la demande', icon: 'MapPinned' },
   { href: '/admin/transactions', label: 'Transactions', icon: 'ReceiptText' },
   { href: '/admin/utilisateurs', label: 'Utilisateurs', icon: 'Users' },
   { href: '/admin/parametres', label: 'Paramètres et démo', icon: 'SlidersHorizontal' },

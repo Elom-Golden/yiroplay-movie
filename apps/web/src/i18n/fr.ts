@@ -29,7 +29,7 @@ export const fr = {
     like: 'J’aime', love: 'J’adore', share: 'Partager', seeAll: 'Tout voir', reset: 'Réinitialiser', unavailable: 'Indisponible dans votre pays',
   },
   labels: { original: 'Original Yiroplay', originalShort: 'Original', exclusivite: 'Exclusivité', nouveaute: 'Nouveauté', nouveauteShort: 'Nouveau' },
-  home: { free: 'Films libres', freeSub: 'Partagés par leurs auteurs', resume: 'Reprendre la lecture', news: 'Nouveautés', newsSub: 'Cette semaine sur Yiroplay', top: (c: string) => `Top 10 · ${c}`, topSub: 'Cette semaine', collections: 'Collections', collectionsSub: 'Sélections de la rédaction', because: 'Parce que vous aimez le drame' },
+  home: { free: 'Films libres', freeSub: 'Partagés par leurs auteurs', resume: 'Reprendre la lecture', news: 'Nouveautés', newsSub: 'Cette semaine sur Yiroplay', top: (c: string) => `Top 10 · ${c}`, topSub: 'Cette semaine', collections: 'Collections', collectionsSub: 'Sélections de la rédaction', drama: 'Drames', dramaSub: 'Histoires fortes', forYou: 'Pour vous', forYouSub: (n: string) => `Choisi pour ${n}`, startTitle: 'Un accueil à votre goût', startText: 'Choisissez vos langues et trois films : vos propositions en tiendront compte.', startCta: 'Choisir mes goûts' },
   detail: { licence: 'Licence libre', licenceText: 'Film publié par ses auteurs sous licence', licenceSource: 'Voir la source', none: 'Aucun', about: 'À propos', audio: 'Langues audio', subtitles: 'Sous-titres', team: 'Équipe', similar: 'Œuvres similaires', country: 'Pays', year: 'Année', duration: 'Durée', genre: 'Genre', rating: 'Classification', producer: 'Producteur', seasons: 'Saisons', episodes: 'épisodes' },
   catalogue: { title: 'Catalogue', results: (n: number) => `${n} résultat${n > 1 ? 's' : ''}`, sort: 'Trier par', empty: 'Aucune œuvre ne correspond à ces filtres.', filters: 'Filtres' },
   search: { title: 'Recherche', placeholder: 'Titre, acteur, réalisateur, producteur, pays, genre, langue', popular: 'Recherches populaires', none: 'Aucun résultat', noneHint: 'Essayez moins de mots, ou explorez :', works: 'Œuvres', people: 'Personnes', countries: 'Pays' },
@@ -90,6 +90,17 @@ export const fr = {
     deviceNote: 'Mesuré et enregistré sur cet appareil uniquement. Les publicités et les images du site ne sont pas comptées.', estimateNote: 'Estimation au débit des vidéos de démonstration.',
     reachedTitle: 'Votre budget data est atteint', reached: (l: string) => `Vous avez utilisé les ${l} que vous aviez fixés. La lecture est en pause.`, goOn: 'Continuer sans limite', stop: 'Arrêter ici', capped: (q: string) => `Qualité limitée à ${q} pour respecter votre budget`, native: 'Votre navigateur gère lui-même la vidéo : la mesure n’est pas disponible.',
   },
+  reco: {
+    loved: (w: string) => `Parce que vous avez aimé « ${w} »`, picked: (w: string) => `Parce que vous avez choisi « ${w} »`, finished: (w: string) => `Parce que vous avez terminé « ${w} »`, listed: (w: string) => `Proche de « ${w} », dans Ma liste`,
+    language: (l: string) => `En ${l.toLowerCase()}, une de vos langues`, discovery: 'À découvrir : encore peu vu', popular: 'Populaire en ce moment', less: 'Moins de ce genre', settings: 'Régler mes goûts',
+  },
+  voices: {
+    name: 'Voix du pays', title: 'Le cinéma,', accent: 'dans votre langue', intro: 'Trouvez les œuvres qui parlent votre langue, et demandez-la pour les autres.',
+    listen: (l: string) => `À écouter en ${l.toLowerCase()}`, read: (l: string) => `Sous-titrées en ${l.toLowerCase()}`, ask: (l: string) => `À demander en ${l.toLowerCase()}`, askSub: 'Votre demande est transmise au producteur',
+    cardTitle: 'Dans quelle autre langue ?', cardText: 'Demandez jusqu’à trois langues. Le producteur voit la demande avant de payer un doublage.', subtitles: 'Sous-titres', audio: 'Doublage', kind: 'Je préfère',
+    votes: (n: number) => (n ? `${n} demande${n > 1 ? 's' : ''}` : 'Soyez la première personne'), login: 'Se connecter pour demander', note: 'Démonstration : aucune promesse de doublage. Seuls les totaux sont transmis, jamais votre nom.',
+  },
+  tonight: { title: 'Ce soir,', accent: 'on regarde quoi ?', intro: 'Dites-nous le temps que vous avez, votre humeur et votre langue. Trois propositions, pas plus.', time: 'J’ai', mood: 'J’ai envie de', language: 'En', any: 'Peu importe', cta: 'Proposer', more: 'Trois autres', relaxed: { mood: 'Rien ne correspond à cette humeur : voici d’autres idées qui respectent le reste.', language: 'Rien dans cette langue pour ce choix : voici d’autres idées qui respectent le reste.' }, none: 'Aucune œuvre n’est assez courte pour ce choix. Donnez-vous un peu plus de temps.' },
   footer: { prototype: 'Démonstration — aucun service réel', legal: 'Contenus fictifs à des fins de démonstration.' },
 } as const;
 

@@ -40,7 +40,7 @@ async function Account() {
     [Gift, 'Mes cadeaux', 'Offrir un film ou un pass à un proche', '/compte/cadeaux'],
     [Receipt, 'Mes paiements', 'Paiements simulés et reçus', '/compte/paiements'],
     [Bell, 'Notifications', 'Paiements, cadeaux et rappels d’échéance', '/notifications'],
-    [Languages, 'Langues', 'Interface : français · audio préféré : VO', '/compte'],
+    [Languages, 'Mes goûts et mes langues', 'Régler les propositions de l’accueil', '/compte/gouts'],
     [Gauge, 'Budget data', 'Limiter les données utilisées par la vidéo', '/compte/donnees'],
     [ShieldCheck, 'Confidentialité', 'Démonstration : aucune donnée réelle', '/compte'],
     s.role === 'admin' ? [ShieldCheck, 'Administration', 'Validation, catalogue, producteurs', '/admin']

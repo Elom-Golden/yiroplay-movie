@@ -23,6 +23,16 @@
 | **6 bis · Pays et administration commerciale** | 21 pays et 11 monnaies, moyens de paiement simulés de chaque pays ; tarifs, campagnes publicitaires, pays de diffusion, genres et langues administrables | ✅ En ligne (31/12) | Lot 4 (abonnements) |
 | **7 · Qualité et mise en ligne** | Tests de bout en bout (Playwright), accessibilité, performances, vérification responsive, guide d'utilisation, **mise en production après votre confirmation** | ✅ En ligne (31/12) | Lots 2 à 6 |
 
+## Langues et découverte (plan enrichi) — développé le 31/12, à publier
+
+- **Voix du pays** (nom provisoire) : parcourir le catalogue par langue parlée, demander une langue pour une œuvre (trois au plus par personne et par œuvre, sous-titres ou doublage). Seuls les totaux sont transmis.
+- **Carte de la demande** : langues et pays réclamés, pour chaque producteur (ses œuvres) et pour l'administration (tout le catalogue). Les votes de la démonstration et les demandes simulées sont affichés séparément, jamais additionnés.
+- **Pour vous** : écarter (pays, langue incomprise, film terminé), noter, équilibrer, une place sur cinq à la découverte. Chaque proposition affiche sa raison, « Moins de ce genre » est à portée de main. Aucune mise en avant payée n'y est mêlée.
+- **Mes goûts** : langues comprises, trois films au départ, genres écartés, remise à zéro.
+- **Ce soir** : temps, humeur, langue, puis trois propositions.
+- Base : `0006_langues_gouts.sql`. Sans ce script, le site reste utilisable et ces fonctions l'annoncent clairement.
+- Vérifications : `src/domain/lot8.test.ts` et `e2e/langues.mjs`.
+
 ## Lot 7 — en ligne le 31/12
 
 - **Accessibilité** : 42 écrans contrôlés en deux tailles (1440 et 320 px) avec axe-core, règles WCAG 2.2 A et AA. 33 défauts au départ, 0 à l'arrivée. Lien « Aller au contenu », noms lisibles, tableaux utilisables au clavier.

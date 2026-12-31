@@ -29,7 +29,7 @@ async function Settings({ searchParams }: PageProps<'/admin/parametres'>) {
         <p className="text-[13px] text-sand">Remet la base partagée dans son état de départ, pour tous les appareils :</p>
         <ul className="my-3 list-disc pl-5 text-[13px] text-sand marker:text-amber">
           <li>comptes et productions créés pendant la démonstration supprimés ;</li>
-          <li>Ma liste, progression et réactions des comptes de démo restaurées ;</li>
+          <li>Ma liste, progression, réactions et goûts des comptes de démo restaurés, demandes de langues effacées ;</li>
           <li>productions d’exemple à chaque statut et demande de producteur en attente recréées ;</li>
           <li>réglages du catalogue, tarifs, pays, genres et campagnes publicitaires remis à leur valeur de départ.</li>
         </ul>

@@ -1,11 +1,14 @@
 import Link from 'next/link';
+import { ChevronRight, Languages, MoonStar } from 'lucide-react';
 import { Suspense } from 'react';
 import type { Work } from '@/domain/types';
 import { getWork, getWorksByIds, listWorks } from '@/services/catalog';
 import { currentViewer, readState } from '@/services/session';
+import { forYou } from '@/services/taste';
 import { COUNTRIES, TYPE_LABEL } from '@/data/reference';
 import { PosterCard, ResumeCard, Row } from '@/ui/cards';
-import { AccessBadge, LabelBadge, PosterArt, SplitTitle } from '@/ui/primitives';
+import { RecoCard } from '@/ui/reco';
+import { AccessBadge, ButtonLink, LabelBadge, PosterArt, SplitTitle } from '@/ui/primitives';
 import { WorkActions } from '@/ui/work-actions';
 import { t } from '@/i18n/fr';
 import { formatDuration } from '@/ui/format';
@@ -24,13 +27,15 @@ export default async function HomePage() {
     <>
       <Hero work={featured} />
       <Suspense fallback={null}><ResumeRow /></Suspense>
+      <Suspense fallback={null}><ForYouRow /></Suspense>
+      <Doors />
       <Row title={t.home.news} sub={t.home.newsSub} href="/catalogue?tri=recent">{news.slice(0, 12).map((w, i) => <PosterCard key={w.id} work={w} priority={i < 4} />)}</Row>
       <Suspense fallback={<div className="h-80" />}><TopRow /></Suspense>
       <Collections />
       <Row title="Séries" sub="Saisons complètes" href="/catalogue?type=serie">{series.map((w) => <PosterCard key={w.id} work={w} />)}</Row>
       <Row title="Gratuit avec publicité" sub="Avec un compte gratuit" href="/catalogue?acces=free">{free.slice(0, 12).map((w) => <PosterCard key={w.id} work={w} />)}</Row>
       {libres.length > 0 && <Row title={t.home.free} sub={t.home.freeSub}>{libres.map((w) => <PosterCard key={w.id} work={w} />)}</Row>}
-      <Row title={t.home.because} sub="Recommandations" href="/catalogue?genre=Drame">{drama.map((w) => <PosterCard key={w.id} work={w} size="sm" />)}</Row>
+      <Row title={t.home.drama} sub={t.home.dramaSub} href="/catalogue?genre=Drame">{drama.map((w) => <PosterCard key={w.id} work={w} size="sm" />)}</Row>
     </>
   );
 }
@@ -72,6 +77,36 @@ async function ResumeRow() {
     <Row title={t.home.resume} sub={`${s.name.split(' ')[0]}, continuez où vous en étiez`}>
       {works.map((w) => <ResumeCard key={w.id} work={w} progress={s.progress[w.id]} subtitle={`${TYPE_LABEL[w.type].one} · ${100 - s.progress[w.id]} % restants`} />)}
     </Row>
+  );
+}
+
+/** Sélection personnelle, raison affichée sous chaque affiche. Sans indication de goûts : invitation à les choisir. */
+async function ForYouRow() {
+  const [s, { signedIn, signals, items }] = await Promise.all([readState(), forYou()]);
+  if (!s || !signedIn) return null;
+  if (!signals) {
+    return (
+      <section className="mx-5 mt-9 flex flex-wrap items-center gap-x-6 gap-y-4 rounded-panel border border-ember/35 bg-ember/8 p-5 sm:mx-10 lg:mx-16" aria-labelledby="gouts">
+        <div className="min-w-0 flex-1 basis-64"><h2 id="gouts" className="text-lg font-extrabold">{t.home.startTitle}</h2><p className="mt-1 text-[13.5px] text-sand">{t.home.startText}</p></div>
+        <ButtonLink href="/compte/gouts" size="sm">{t.home.startCta}</ButtonLink>
+      </section>
+    );
+  }
+  return (
+    <Row title={t.home.forYou} sub={t.home.forYouSub(s.name.split(' ')[0])} href="/compte/gouts" more={t.reco.settings}>
+      {items.map((r) => <RecoCard key={r.work.id} work={r.work} reason={r.reason} canRefuse />)}
+    </Row>
+  );
+}
+
+/** Deux entrées de découverte : une proposition pour ce soir, et le catalogue par langue. */
+function Doors() {
+  const card = 'group flex items-center gap-4 rounded-panel border border-line bg-white/4 p-5 transition hover:border-ember';
+  return (
+    <div className="mt-9 grid gap-3 px-5 sm:gap-4 sm:px-10 md:grid-cols-2 lg:px-16">
+      <Link href="/ce-soir" className={card}><MoonStar className="size-7 shrink-0 text-amber" aria-hidden="true" /><span><b className="block text-[17px] font-extrabold">Ce soir, on regarde quoi ?</b><span className="text-[13px] text-sand">Trois idées selon votre temps et votre humeur</span></span><ChevronRight className="ml-auto size-5 shrink-0 text-taupe group-hover:text-amber" aria-hidden="true" /></Link>
+      <Link href="/voix-du-pays" className={card}><Languages className="size-7 shrink-0 text-green-text" aria-hidden="true" /><span><b className="block text-[17px] font-extrabold">{t.voices.name}</b><span className="text-[13px] text-sand">Le cinéma dans votre langue, et vos demandes</span></span><ChevronRight className="ml-auto size-5 shrink-0 text-taupe group-hover:text-amber" aria-hidden="true" /></Link>
+    </div>
   );
 }
 

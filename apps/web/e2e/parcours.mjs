@@ -41,7 +41,7 @@ async function newPage(viewport = { width: 1440, height: 900 }) {
 // On attend la fin du chargement (hydratation) avant d'interagir avec les formulaires.
 async function go(page, p) {
   const res = await page.goto(BASE + p, { waitUntil: 'load' });
-  await page.waitForLoadState('networkidle').catch(() => {});
+  await page.waitForLoadState('networkidle', { timeout: 2_000 }).catch(() => {});
   return res;
 }
 const path = (page) => new URL(page.url()).pathname;
@@ -336,14 +336,14 @@ await check('Mobile (390 px) · espaces producteur et administration sans débor
   const m = await newPage({ width: 390, height: 844 });
   await demoLogin(m.page, 'producer');
   for (const u of ['/pro', '/pro/oeuvres', '/pro/oeuvres/nouvelle', '/pro/statistiques', productionUrl]) {
-    await go(m.page, u); await m.page.waitForLoadState('networkidle');
+    await go(m.page, u); await m.page.waitForLoadState('networkidle', { timeout: 2_000 }).catch(() => {});
     const over = await m.page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     assert(over <= 1, `${u} déborde de ${over}px`);
   }
   await m.ctx.clearCookies();
   await demoLogin(m.page, 'admin');
   for (const u of ['/admin', '/admin/validation', '/admin/producteurs', '/admin/parametres']) {
-    await go(m.page, u); await m.page.waitForLoadState('networkidle');
+    await go(m.page, u); await m.page.waitForLoadState('networkidle', { timeout: 2_000 }).catch(() => {});
     const over = await m.page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     assert(over <= 1, `${u} déborde de ${over}px`);
   }

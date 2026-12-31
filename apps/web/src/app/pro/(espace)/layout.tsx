@@ -12,6 +12,7 @@ const NAV: NavItem[] = [
   { href: '/pro/oeuvres', label: 'Mes productions', icon: 'Film' },
   { href: '/pro/oeuvres/nouvelle', label: 'Soumettre une œuvre', icon: 'CloudUpload' },
   { href: '/pro/statistiques', label: 'Statistiques et revenus', icon: 'ChartColumn' },
+  { href: '/pro/demande', label: 'Carte de la demande', icon: 'MapPinned' },
 ];
 
 /** Le contrôle d'accès est fait dans chaque page (requireProducer) ; le cadre n'affiche que la navigation. */

@@ -39,7 +39,7 @@ export default async function ExplorePage() {
       <h2 className="relative mb-3 mt-9 text-[11px] font-extrabold uppercase tracking-[0.2em] text-taupe">Par langue</h2>
       <div className="relative flex flex-wrap gap-2.5">
         {languages.map((l) => (
-          <Link key={l} href={`/catalogue?langue=${encodeURIComponent(l)}`} className="flex h-10 items-center rounded-full border border-line-2 bg-white/3 px-4 text-sm font-semibold text-sand hover:border-ember hover:text-amber">{l}</Link>
+          <Link key={l} href={`/voix-du-pays?langue=${encodeURIComponent(l)}`} className="flex h-10 items-center rounded-full border border-line-2 bg-white/3 px-4 text-sm font-semibold text-sand hover:border-ember hover:text-amber">{l}</Link>
         ))}
       </div>
     </div>

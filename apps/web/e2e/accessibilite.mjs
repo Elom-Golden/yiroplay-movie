@@ -16,11 +16,11 @@ const BASE = process.env.BASE ?? 'http://localhost:3100';
 const ONLY = process.env.ONLY;
 
 const PAGES = {
-  visiteur: ['/', '/catalogue', '/catalogue?type=serie&genre=Drame', '/explorer', '/recherche?q=lome', '/oeuvre/harmattan', '/oeuvre/libre-spring', '/connexion', '/inscription', '/premium', '/page-absente'],
-  free: ['/', '/compte', '/ma-liste', '/notifications', '/location/douala-connexion', '/offrir', '/compte/locations', '/compte/historique', '/compte/donnees', '/compte/paiements', '/compte/cadeaux', '/pro/candidature', '/paiement/DEMO-EXEMPLE2'],
+  visiteur: ['/', '/catalogue', '/catalogue?type=serie&genre=Drame', '/explorer', '/recherche?q=lome', '/oeuvre/harmattan', '/oeuvre/libre-spring', '/connexion', '/inscription', '/premium', '/voix-du-pays?langue=Wolof', '/ce-soir?temps=&humeur=rire&langue=', '/page-absente'],
+  free: ['/', '/compte', '/ma-liste', '/notifications', '/location/douala-connexion', '/offrir', '/compte/locations', '/compte/historique', '/compte/donnees', '/compte/paiements', '/compte/cadeaux', '/compte/gouts', '/voix-du-pays', '/pro/candidature', '/paiement/DEMO-EXEMPLE2'],
   premium: ['/lecture/harmattan', '/lecture/harmattan?bande-annonce=1'],
-  producer: ['/pro', '/pro/oeuvres', '/pro/oeuvres/nouvelle', '/pro/statistiques'],
-  admin: ['/admin', '/admin/validation', '/admin/catalogue', '/admin/producteurs', '/admin/tarifs', '/admin/publicite', '/admin/publicite?nouvelle=1', '/admin/pays?oeuvre=harmattan', '/admin/taxonomie', '/admin/transactions', '/admin/utilisateurs', '/admin/parametres'],
+  producer: ['/pro', '/pro/oeuvres', '/pro/oeuvres/nouvelle', '/pro/statistiques', '/pro/demande'],
+  admin: ['/admin', '/admin/validation', '/admin/catalogue', '/admin/producteurs', '/admin/tarifs', '/admin/publicite', '/admin/publicite?nouvelle=1', '/admin/pays?oeuvre=harmattan', '/admin/taxonomie', '/admin/demande', '/admin/transactions', '/admin/utilisateurs', '/admin/parametres'],
 };
 const SIZES = [['ordinateur', 1440, 900], ['téléphone', 320, 640]];
 

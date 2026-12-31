@@ -2,14 +2,14 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
-  Globe, Languages, Megaphone, Tags,
+  Globe, Languages, MapPinned, Megaphone, Tags,
   ChartColumn, Clapperboard, CloudUpload, Film, FolderOpen, LayoutDashboard, ReceiptText, SlidersHorizontal, Users, type LucideIcon,
 } from 'lucide-react';
 import { cn } from './primitives';
 
 export type DashKind = 'pro' | 'admin';
 
-const ICONS: Record<string, LucideIcon> = { LayoutDashboard, Film, CloudUpload, ChartColumn, FolderOpen, Users, Clapperboard, ReceiptText, SlidersHorizontal, Tags, Megaphone, Globe, Languages };
+const ICONS: Record<string, LucideIcon> = { LayoutDashboard, Film, CloudUpload, ChartColumn, FolderOpen, Users, Clapperboard, ReceiptText, SlidersHorizontal, Tags, Megaphone, Globe, Languages, MapPinned };
 
 export interface NavItem { href: string; label: string; icon: keyof typeof ICONS; count?: number; exact?: boolean }
 
