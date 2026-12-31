@@ -10,8 +10,8 @@ import { z } from 'zod';
 import { COUNTRY_COOKIE, DEMO_ACCOUNTS, endSession, readState, startSession, type DemoState, type ProfileRow } from '@/services/session';
 import { auth, db, DbError, eq } from '@/services/db';
 import { allow, clientIp, forget } from '@/services/rate-limit';
-import { SIMULATED_COUNTRIES } from '@/data/reference';
-import type { CountryCode } from '@/domain/types';
+import { MARKET_CODES } from '@/domain/markets';
+import type { MarketCode } from '@/domain/types';
 
 const HOME_BY_ROLE = { viewer: '/', producer: '/pro', admin: '/admin' } as const;
 
@@ -98,8 +98,8 @@ export async function logout() {
 }
 
 export async function setCountry(formData: FormData) {
-  const c = String(formData.get('country')) as CountryCode;
-  if (!SIMULATED_COUNTRIES.includes(c)) return;
+  const c = String(formData.get('country')) as MarketCode;
+  if (!MARKET_CODES.includes(c)) return;
   (await cookies()).set(COUNTRY_COOKIE, c, { path: '/', sameSite: 'lax', maxAge: 60 * 60 * 24 * 30 });
   refresh();
 }

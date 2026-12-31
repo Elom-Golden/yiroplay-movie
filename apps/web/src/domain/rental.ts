@@ -2,6 +2,7 @@
  * Location : X jours pour commencer, puis Y heures après le premier lancement (Q16).
  */
 import type { Money, Rental, RentalTerms } from './types';
+import { CURRENCIES } from './pricing';
 
 const H = 3_600_000;
 const DAY = 24 * H;
@@ -37,11 +38,13 @@ export function markFirstPlay(r: Rental, now: Date): Rental {
   return { ...r, firstPlayedAt: now.toISOString() };
 }
 
-/** Prix de location, avec la réduction Premium éventuelle (Q14). Arrondi à la dizaine inférieure. */
+/** Prix de location, avec la réduction Premium éventuelle (Q14). Arrondi en faveur du client, au pas de la monnaie. */
 export function rentalPrice(terms: RentalTerms, premium: boolean): Money {
   if (!premium || terms.premiumDiscountPct <= 0) return terms.price;
   const discounted = (terms.price.amount * (100 - terms.premiumDiscountPct)) / 100;
-  return { amount: Math.floor(discounted / 10) * 10, currency: terms.price.currency };
+  const { step, decimals } = CURRENCIES[terms.price.currency];
+  // + 1e-9 : 2,99 × 0,8 et ses semblables ne perdent pas un centime à cause des nombres à virgule.
+  return { amount: Number((Math.floor(discounted / step + 1e-9) * step).toFixed(decimals)), currency: terms.price.currency };
 }
 
 /** « 41 h 12 min », « 3 j 4 h », « 12 min » */

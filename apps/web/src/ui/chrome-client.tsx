@@ -1,11 +1,12 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Suspense, useRef } from 'react';
+import { Suspense, useOptimistic, useTransition } from 'react';
 import { Bookmark, ChevronDown, Compass, House, MapPin, Search, User } from 'lucide-react';
 import { setCountry } from '@/app/actions';
-import { COUNTRIES, SIMULATED_COUNTRIES } from '@/data/reference';
-import type { CountryCode } from '@/domain/types';
+import { MARKET_REGIONS } from '@/domain/markets';
+import { COUNTRIES } from '@/data/reference';
+import type { MarketCode } from '@/domain/types';
 import { t } from '@/i18n/fr';
 import { cn } from './primitives';
 
@@ -64,16 +65,28 @@ function MobileTabBarView({ path }: { path: string }) {
   );
 }
 
-export function CountrySelect({ country }: { country: CountryCode }) {
-  const form = useRef<HTMLFormElement>(null);
+export function CountrySelect({ country, closed }: { country: MarketCode; closed: MarketCode[] }) {
+  // Appel direct plutôt qu'un envoi du formulaire : React viderait la liste après l'envoi et elle afficherait l'ancien pays.
+  const [shown, setShown] = useOptimistic(country);
+  const [, start] = useTransition();
+  const pick = (code: string) => start(async () => {
+    setShown(code as MarketCode);
+    const data = new FormData();
+    data.set('country', code);
+    await setCountry(data);
+  });
   return (
-    <form ref={form} action={setCountry} className="ml-auto flex items-center gap-1.5 text-sand">
+    <form action={setCountry} className="ml-auto flex items-center gap-1.5 text-sand">
       <MapPin className="size-3.5" aria-hidden="true" />
       <label htmlFor="sim-country" className="hidden sm:inline">{t.demo.country} :</label>
       <span className="relative">
-        <select id="sim-country" name="country" defaultValue={country} onChange={() => form.current?.requestSubmit()}
+        <select id="sim-country" name="country" value={shown} onChange={(e) => pick(e.target.value)}
           className="cursor-pointer appearance-none bg-transparent pr-4 font-bold text-ivory outline-none">
-          {SIMULATED_COUNTRIES.map((c) => <option key={c} value={c} className="bg-surface text-ivory">{COUNTRIES[c].name}</option>)}
+          {MARKET_REGIONS.map((r) => (
+            <optgroup key={r.label} label={r.label} className="bg-surface text-taupe">
+              {r.countries.map((c) => { const shut = c !== shown && closed.includes(c); return <option key={c} value={c} disabled={shut} className="bg-surface text-ivory">{COUNTRIES[c].name}{shut && ' (fermé)'}</option>; })}
+            </optgroup>
+          ))}
         </select>
         <ChevronDown className="pointer-events-none absolute right-0 top-1/2 size-3 -translate-y-1/2" aria-hidden="true" />
       </span>

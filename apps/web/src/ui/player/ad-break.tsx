@@ -11,7 +11,7 @@ export type AdEventKind = 'impression' | 'complete' | 'skip';
 /** Coupure publicitaire : un ou deux spots, passable après quelques secondes (Q17). */
 export function AdBreakView({ spots, skipAfterSec, volume, muted, onMute, onEvent, onDone }: {
   spots: AdSpot[]; skipAfterSec: number; volume: number; muted: boolean; onMute: () => void;
-  onEvent: (spotId: string, kind: AdEventKind) => void; onDone: () => void;
+  onEvent: (spot: AdSpot, kind: AdEventKind) => void; onDone: () => void;
 }) {
   const [i, setI] = useState(0);
   const [time, setTime] = useState(0);
@@ -43,9 +43,9 @@ export function AdBreakView({ spots, skipAfterSec, volume, muted, onMute, onEven
     <section aria-label={t.player.ad} className="absolute inset-0 z-30 bg-black">
       <video
         ref={ref} key={spot.id} src={spot.src} playsInline preload="auto" className="size-full object-contain"
-        onPlaying={() => { setBlocked(false); if (!seen.current.has(spot.id)) { seen.current.add(spot.id); onEvent(spot.id, 'impression'); } }}
+        onPlaying={() => { setBlocked(false); if (!seen.current.has(spot.id)) { seen.current.add(spot.id); onEvent(spot, 'impression'); } }}
         onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)}
-        onEnded={() => { onEvent(spot.id, 'complete'); next(); }}
+        onEnded={() => { onEvent(spot, 'complete'); next(); }}
         onError={next} // un spot en panne ne doit jamais empêcher de voir le film
       />
       <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(0deg,rgba(0,0,0,.7),transparent_35%,transparent_75%,rgba(0,0,0,.55))]" />
@@ -62,7 +62,7 @@ export function AdBreakView({ spots, skipAfterSec, volume, muted, onMute, onEven
             <Crown className="size-5 text-green-light" aria-hidden="true" />
             <span><b className="text-ivory">{t.player.noAds}</b> · {t.player.noAdsText}</span>
           </div>
-          <button type="button" disabled={left > 0} onClick={() => { onEvent(spot.id, 'skip'); onDone(); }} className={buttonClass('secondary', 'md', 'ml-auto bg-black/70 disabled:cursor-default disabled:text-sand')}>
+          <button type="button" disabled={left > 0} onClick={() => { onEvent(spot, 'skip'); onDone(); }} className={buttonClass('secondary', 'md', 'ml-auto bg-black/70 disabled:cursor-default disabled:text-sand')}>
             {left > 0 ? t.player.skipIn(left) : <>{t.player.skip} <SkipForward className="size-[18px]" aria-hidden="true" /></>}
           </button>
         </div>

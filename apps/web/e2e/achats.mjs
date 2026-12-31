@@ -5,7 +5,7 @@
  *
  * Utilisation : BASE=http://localhost:3100 node e2e/achats.mjs
  * Une seule vérification : ONLY="Budget" node e2e/achats.mjs
- * Prérequis : Playwright (Chromium), migration 0004 appliquée, accès réseau à storage.googleapis.com.
+ * Prérequis : Playwright (Chromium), migrations 0004 et 0005 appliquées, accès réseau à storage.googleapis.com.
  */
 import { createRequire } from 'node:module';
 
@@ -90,10 +90,10 @@ await Promise.all([
       await shot(p, 'formules');
       await p.getByRole('button', { name: 'Choisir le pass 24 h' }).click();
       await p.waitForURL(/\/paiement\/DEMO-/);
-      await p.getByLabel('Numéro TMoney').fill('123');
+      await p.getByLabel('Numéro Mixx by Yas').fill('123');
       await p.getByRole('button', { name: 'Payer 200 FCFA' }).click();
-      await p.getByText('Saisissez un numéro togolais').waitFor();
-      await p.getByLabel('Numéro TMoney').fill('90 12 34 56');
+      await p.getByText('Ce numéro ne correspond pas au format').waitFor();
+      await p.getByLabel('Numéro Mixx by Yas').fill('90 12 34 56');
       await shot(p, 'moyen');
       await p.getByRole('button', { name: 'Payer 200 FCFA' }).click();
       await p.getByRole('button', { name: 'Simuler un refus' }).click();
@@ -199,7 +199,7 @@ await Promise.all([
       await p.getByText('Vérification de la carte').waitFor();
       await p.getByRole('button', { name: 'Simuler un refus' }).click();
       await p.getByRole('button', { name: 'Changer de moyen de paiement' }).click();
-      await p.getByLabel('Numéro TMoney').waitFor();
+      await p.getByLabel('Numéro Mixx by Yas').waitFor();
       await p.getByRole('button', { name: /^Payer / }).dblclick();
       await p.getByText('Votre cadeau est prêt').waitFor();
       await go(p, '/compte/cadeaux');

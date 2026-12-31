@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { WORKS } from '@/data/catalog';
 import { estimateBytes, formatBytes, monthKey, qualityForBudget } from './data-budget';
-import { extendedEnd, giftShareText, isTogoMobile, quote, type Buyer } from './payment';
-import { PLANS, planName } from './pricing';
+import { extendedEnd, giftShareText, quote, type Buyer } from './payment';
+import { isMobileNumber } from './markets';
+import { DEFAULT_GRIDS, planName, planPrice } from './pricing';
 import { rentalReminder, subscriptionReminder } from './reminders';
 import type { Rental, Subscription } from './types';
 
+const XOF = DEFAULT_GRIDS.XOF;
 const now = new Date('2026-12-30T12:00:00Z');
 const work = (id: string) => WORKS.find((w) => w.id === id)!;
 const sub = (plan: Subscription['plan'], endsAt: string): Subscription => ({ userId: 'u', plan, startedAt: '2026-12-01T00:00:00Z', endsAt });
@@ -15,29 +17,29 @@ const premium: Buyer = { ...free, subscription: sub('month', '2027-01-20T00:00:0
 
 describe('devis', () => {
   it('formules : prix de la grille, pass 24 h compris', () => {
-    for (const plan of ['day', 'week', 'month', 'year'] as const) expect(quote({ kind: 'subscription', plan }, free, now)).toMatchObject({ ok: true, amount: PLANS[plan].price });
+    for (const plan of ['day', 'week', 'month', 'year'] as const) expect(quote({ kind: 'subscription', plan }, free, now, XOF)).toMatchObject({ ok: true, amount: planPrice(XOF, plan) });
     expect(planName('day')).toBe('Pass 24 h');
   });
   it('pass 24 h inutile pour un abonné, mais on peut l’offrir ou le prolonger', () => {
-    expect(quote({ kind: 'subscription', plan: 'day' }, premium, now)).toEqual({ ok: false, reason: 'already_premium' });
-    expect(quote({ kind: 'gift_pass', plan: 'day' }, premium, now).ok).toBe(true);
-    expect(quote({ kind: 'subscription', plan: 'day' }, { ...free, subscription: sub('day', '2026-12-30T20:00:00Z') }, now).ok).toBe(true);
+    expect(quote({ kind: 'subscription', plan: 'day' }, premium, now, XOF)).toEqual({ ok: false, reason: 'already_premium' });
+    expect(quote({ kind: 'gift_pass', plan: 'day' }, premium, now, XOF).ok).toBe(true);
+    expect(quote({ kind: 'subscription', plan: 'day' }, { ...free, subscription: sub('day', '2026-12-30T20:00:00Z') }, now, XOF).ok).toBe(true);
   });
   it('location : −20 % pour Premium, y compris pour offrir', () => {
     const base = work('nko').rental!.price.amount;
-    expect(quote({ kind: 'rental', work: work('nko') }, free, now)).toMatchObject({ amount: { amount: base }, discountPct: 0 });
-    expect(quote({ kind: 'gift_rental', work: work('nko') }, premium, now)).toMatchObject({ amount: { amount: base * 0.8 }, discountPct: 20 });
+    expect(quote({ kind: 'rental', work: work('nko') }, free, now, XOF)).toMatchObject({ amount: { amount: base }, discountPct: 0 });
+    expect(quote({ kind: 'gift_rental', work: work('nko') }, premium, now, XOF)).toMatchObject({ amount: { amount: base * 0.8 }, discountPct: 20 });
   });
   it('location refusée : déjà louée, incluse, non louable, hors territoire', () => {
     const rentals = [rental('nko', '2026-12-29T12:00:00Z')];
-    expect(quote({ kind: 'rental', work: work('nko') }, { ...free, rentals }, now)).toEqual({ ok: false, reason: 'already_rented' });
-    expect(quote({ kind: 'gift_rental', work: work('nko') }, { ...free, rentals }, now).ok).toBe(true);
-    expect(quote({ kind: 'rental', work: work('ancetres') }, premium, now)).toEqual({ ok: false, reason: 'included' });
-    expect(quote({ kind: 'rental', work: work('kumasi') }, free, now)).toEqual({ ok: false, reason: 'not_rentable' });
-    expect(quote({ kind: 'rental', work: work('soweto') }, { ...free, country: 'SN' }, now)).toEqual({ ok: false, reason: 'not_in_country' });
+    expect(quote({ kind: 'rental', work: work('nko') }, { ...free, rentals }, now, XOF)).toEqual({ ok: false, reason: 'already_rented' });
+    expect(quote({ kind: 'gift_rental', work: work('nko') }, { ...free, rentals }, now, XOF).ok).toBe(true);
+    expect(quote({ kind: 'rental', work: work('ancetres') }, premium, now, XOF)).toEqual({ ok: false, reason: 'included' });
+    expect(quote({ kind: 'rental', work: work('kumasi') }, free, now, XOF)).toEqual({ ok: false, reason: 'not_rentable' });
+    expect(quote({ kind: 'rental', work: work('soweto') }, { ...free, country: 'SN' }, now, XOF)).toEqual({ ok: false, reason: 'not_in_country' });
   });
   it('une location expirée peut être reprise', () => {
-    expect(quote({ kind: 'rental', work: work('nko') }, { ...free, rentals: [rental('nko', '2026-12-01T12:00:00Z', '2026-12-02T12:00:00Z')] }, now).ok).toBe(true);
+    expect(quote({ kind: 'rental', work: work('nko') }, { ...free, rentals: [rental('nko', '2026-12-01T12:00:00Z', '2026-12-02T12:00:00Z')] }, now, XOF).ok).toBe(true);
   });
 });
 
@@ -65,8 +67,8 @@ describe('abonnement', () => {
 
 describe('saisie et partage', () => {
   it('numéro togolais', () => {
-    for (const ok of ['90 12 34 56', '+228 70123456', '0022890123456']) expect(isTogoMobile(ok)).toBe(true);
-    for (const ko of ['12345678', '9012345', '90 12 34 567', '']) expect(isTogoMobile(ko)).toBe(false);
+    for (const ok of ['90 12 34 56', '+228 70123456', '0022890123456']) expect(isMobileNumber('TG', ok)).toBe(true);
+    for (const ko of ['12345678', '9012345', '90 12 34 567', '']) expect(isMobileNumber('TG', ko)).toBe(false);
   });
   it('message du cadeau : le mot facultatif ne laisse pas de ligne vide', () => {
     expect(giftShareText({ giver: 'Kofi', what: 'un film', url: 'https://x/1' }).split('\n')).toHaveLength(2);

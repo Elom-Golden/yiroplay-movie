@@ -2,6 +2,7 @@ import { Suspense } from 'react';
 import { notFound, redirect } from 'next/navigation';
 import { requireProducer } from '@/services/guards';
 import { getProduction, latestRejection } from '@/services/productions';
+import { taxonomy } from '@/services/settings';
 import { PageHead, StatusPill } from '@/ui/dashboard';
 import { SubmissionForm } from '../../submission-form';
 
@@ -22,7 +23,7 @@ async function Edit({ params, searchParams }: PageProps<'/pro/oeuvres/[id]/modif
   return (
     <>
       <PageHead back={{ href: `/pro/oeuvres/${id}`, label: 'Suivi de la production' }} title={row.title} sub={<span className="mt-1.5 inline-flex items-center gap-2"><StatusPill status={row.status} />{saved && <span className="text-green-text">Brouillon enregistré.</span>}</span>} />
-      <SubmissionForm id={row.id} initial={row.data} status={row.status} rejection={rejection} />
+      <SubmissionForm options={await taxonomy()} id={row.id} initial={row.data} status={row.status} rejection={rejection} />
     </>
   );
 }

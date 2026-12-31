@@ -4,12 +4,15 @@ import { Suspense } from 'react';
 import { CircleCheck, CircleX, Gift } from 'lucide-react';
 import type { Metadata } from 'next';
 import { io } from 'next/cache';
-import { giftShareText, METHODS } from '@/domain/payment';
+import { giftShareText } from '@/domain/payment';
+import { methodLabel } from '@/domain/markets';
 import { formatMoney } from '@/domain/pricing';
+import { COUNTRIES } from '@/data/reference';
 import { t } from '@/i18n/fr';
 import { getWorksByIds } from '@/services/catalog';
 import { getPayment, giftOf, giftWhat, paymentLabel } from '@/services/payments';
 import { readState, subscriptionOf } from '@/services/session';
+import { marketOf } from '@/services/settings';
 import { Loading, PageTitle, Receipt } from '@/ui/checkout';
 import { MethodChooser, RetryActions, ShareGift, WaitingForApproval } from '@/ui/checkout-client';
 import { formatDay, formatDayTime } from '@/ui/format';
@@ -30,7 +33,7 @@ async function Payment({ params }: Pick<PageProps<'/paiement/[reference]'>, 'par
   if (!p) notFound();
   await io();
   const work = p.work_id ? (await getWorksByIds([p.work_id]))[0] ?? null : null;
-  const amount = formatMoney({ amount: p.amount, currency: 'XOF' });
+  const amount = formatMoney(p);
   const gift = p.kind === 'gift_pass' || p.kind === 'gift_rental';
   const label = paymentLabel(p, work?.title ?? null);
   const back = p.kind === 'subscription' ? '/premium' : p.kind === 'rental' && work ? `/oeuvre/${work.slug}` : '/offrir';
@@ -43,7 +46,7 @@ async function Payment({ params }: Pick<PageProps<'/paiement/[reference]'>, 'par
   );
   const head = <PageTitle title={t.pay.title} back={{ href: back, label: 'Retour' }} note />;
 
-  if (p.status === 'pending') return <>{head}{summary}{p.method && p.requested_at ? <WaitingForApproval key={p.requested_at} reference={p.reference} method={p.method} /> : <MethodChooser reference={p.reference} amount={amount} />}</>;
+  if (p.status === 'pending') return <>{head}{summary}{p.method && p.requested_at ? <WaitingForApproval key={p.requested_at} reference={p.reference} method={p.method} country={p.country} /> : <MethodChooser reference={p.reference} amount={amount} country={p.country} methods={(await marketOf(p.country)).methods} />}</>;
 
   if (p.status !== 'succeeded') {
     const cancelled = p.status === 'cancelled';
@@ -55,12 +58,12 @@ async function Payment({ params }: Pick<PageProps<'/paiement/[reference]'>, 'par
           <h2 className="mt-5 text-[22px] font-extrabold">{cancelled ? t.pay.cancelled : t.pay.failTitle}</h2>
           <p className="mt-2 text-sm leading-relaxed text-sand">{!cancelled && t.pay.fail[p.reason ?? 'refused']} <b className="text-ivory">{t.pay.notCharged}</b></p>
         </div>
-        {cancelled || p.reason === 'already_rented' ? <ButtonLink href={back} className="mt-10 w-full">Retour</ButtonLink> : <RetryActions reference={p.reference} method={p.method ?? 'tmoney'} />}
+        {cancelled || p.reason === 'already_rented' ? <ButtonLink href={back} className="mt-10 w-full">Retour</ButtonLink> : <RetryActions reference={p.reference} method={p.method ?? 'card'} />}
       </>
     );
   }
 
-  const rows: [React.ReactNode, React.ReactNode][] = [['Achat', label], ['Montant', amount], ['Moyen', p.method ? METHODS[p.method].label : '—'], ['Référence', p.reference]];
+  const rows: [React.ReactNode, React.ReactNode][] = [['Achat', label], ['Montant', amount], ['Moyen', methodLabel(p.method)], ['Pays (simulé)', COUNTRIES[p.country].name], ['Référence', p.reference]];
   const sub = subscriptionOf(s);
   const g = gift ? await giftOf(p.id) : null;
   const title = gift ? t.pay.okGift : p.kind === 'rental' ? t.pay.okRental : t.pay.okPremium;

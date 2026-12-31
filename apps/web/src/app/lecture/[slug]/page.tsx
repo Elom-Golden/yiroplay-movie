@@ -11,6 +11,7 @@ import type { Work } from '@/domain/types';
 import { COUNTRIES } from '@/data/reference';
 import { mediaFor } from '@/data/media';
 import { creditName, getWork, listWorks } from '@/services/catalog';
+import { spotsFor } from '@/services/campaigns';
 import { playbackMarks } from '@/services/playback';
 import { currentViewer } from '@/services/session';
 import { ButtonLink, PosterArt } from '@/ui/primitives';
@@ -72,6 +73,9 @@ async function Watch({ params, searchParams }: PageProps<'/lecture/[slug]'>) {
   const suggestions = (await listWorks({ genre: work.genres[0] }))
     .filter((w) => { const d = decideAccess(w, viewer, now); return w.id !== work.id && d.kind === 'watch' && d.via !== 'rental'; }).slice(0, 3);
 
+  // Aucune campagne en cours dans ce pays : la lecture se fait sans coupure.
+  const spots = decision.withAds ? await spotsFor(viewer.country, now) : [];
+
   const props: PlayerProps = {
     work: { id: work.id, ...card(work), audio: work.audioLanguages, subtitles: work.subtitleLanguages },
     episode: current ? { id: current.id, label: `S${current.season} É${current.number}`, title: current.title } : null,
@@ -79,7 +83,8 @@ async function Watch({ params, searchParams }: PageProps<'/lecture/[slug]'>) {
     media,
     startAtSec: start.positionSec,
     workDurationSec,
-    breaks: decision.withAds ? planAdBreaks(workDurationSec) : null,
+    breaks: spots.length ? planAdBreaks(workDurationSec) : null,
+    spots,
     skipAfterSec: AD_RULES.skippableAfterSec,
     reaction: state?.reactions[work.id] ?? null,
     suggestions: suggestions.map((w) => ({ ...card(w), synopsis: w.synopsis })),

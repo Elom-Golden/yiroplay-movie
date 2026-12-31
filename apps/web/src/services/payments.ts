@@ -5,11 +5,13 @@
  */
 import 'server-only';
 import { randomBytes } from 'node:crypto';
-import type { PlanId, Work } from '@/domain/types';
+import type { Currency, MarketCode, PlanId, Work } from '@/domain/types';
 import { PLANS, planName } from '@/domain/pricing';
-import { quote, type PaymentKind, type PaymentMethod, type PaymentStatus, type PurchaseRequest, type RefusalReason } from '@/domain/payment';
+import { quote, type PaymentKind, type PaymentStatus, type PurchaseRequest, type RefusalReason } from '@/domain/payment';
+import type { PaymentMethod } from '@/domain/markets';
 import { db, eq, optional } from './db';
 import { currentViewer } from './session';
+import { marketOf } from './settings';
 
 const MIGRATION = '0004_paiements.sql';
 
@@ -18,6 +20,8 @@ export interface PaymentRow {
   plan: PlanId | null; plan_days: number | null; work_id: string | null; back_to: string | null; method: PaymentMethod | null;
   recipient: string | null; message: string | null; reason: 'refused' | 'timeout' | 'already_rented' | null;
   created_at: string; requested_at: string | null; settled_at: string | null;
+  /** Pays et monnaie au moment de l'achat : le prix ne change plus ensuite. */
+  country: MarketCode; currency: Currency;
 }
 export interface GiftRow {
   id: string; code: string; payment_id: string; giver_id: string; kind: 'pass' | 'rental'; plan: PlanId | null; plan_days: number | null; work_id: string | null;
@@ -28,27 +32,38 @@ export type NewPayment = PurchaseRequest & { backTo?: string | null; method?: Pa
 
 /** Ouvre un paiement. Avec un moyen déjà connu (renouvellement en un geste), la demande part tout de suite. */
 export async function openPayment(p: NewPayment): Promise<{ reference: string } | { refused: RefusalReason | 'unavailable' }> {
-  const { state, viewer } = await currentViewer();
+  const { state, viewer, market } = await currentViewer();
   if (!state) throw new Error('Connexion requise');
   const now = new Date();
-  const q = quote(p, viewer, now);
+  const q = quote(p, viewer, now, market.grid);
   if (!q.ok) return { refused: q.reason };
+  // Un moyen mémorisé dans un autre pays, ou suspendu depuis, est redemandé.
+  const method = p.method && market.methods.includes(p.method) ? p.method : null;
   const row = {
-    reference: `DEMO-${randomBytes(5).toString('hex').toUpperCase()}`, user_id: state.userId, kind: p.kind, amount: q.amount.amount, discount_pct: q.discountPct,
+    reference: `DEMO-${randomBytes(5).toString('hex').toUpperCase()}`, user_id: state.userId, kind: p.kind, amount: q.amount.amount, currency: q.amount.currency, country: market.country, discount_pct: q.discountPct,
     plan: 'plan' in p ? p.plan : null, plan_days: 'plan' in p ? PLANS[p.plan].durationDays : null, work_id: 'work' in p ? p.work.id : null,
-    back_to: p.backTo ?? null, method: p.method ?? null, requested_at: p.method ? now.toISOString() : null, recipient: p.recipient || null, message: p.message || null,
+    back_to: p.backTo ?? null, method, requested_at: method ? now.toISOString() : null, recipient: p.recipient || null, message: p.message || null,
   };
-  const saved = await optional(db.insert<PaymentRow>('payments', row), [], MIGRATION);
+  const saved = await optional(db.insert<PaymentRow>('payments', row), [], '0005_pays_offres_campagnes.sql');
   return saved[0] ? { reference: saved[0].reference } : { refused: 'unavailable' };
 }
 
+// Avant la migration 0005, tous les paiements étaient en FCFA, au Togo.
+const located = (r: PaymentRow): PaymentRow => ({ ...r, country: r.country ?? 'TG', currency: r.currency ?? 'XOF' });
+
 /** Paiement du compte connecté ; celui d'un autre compte est introuvable. */
-export function getPayment(reference: string, userId: string): Promise<PaymentRow | null> {
-  return optional(db.one<PaymentRow>('payments', { reference: eq(reference), user_id: eq(userId) }), null, MIGRATION);
+export async function getPayment(reference: string, userId: string): Promise<PaymentRow | null> {
+  const row = await optional(db.one<PaymentRow>('payments', { reference: eq(reference), user_id: eq(userId) }), null, MIGRATION);
+  return row && located(row);
 }
 
-export function listPayments(userId: string): Promise<PaymentRow[]> {
-  return optional(db.select<PaymentRow>('payments', { user_id: eq(userId), status: 'in.(succeeded,failed)', order: 'created_at.desc', limit: '50' }), [], MIGRATION);
+export async function listPayments(userId: string): Promise<PaymentRow[]> {
+  return (await optional(db.select<PaymentRow>('payments', { user_id: eq(userId), status: 'in.(succeeded,failed)', order: 'created_at.desc', limit: '50' }), [], MIGRATION)).map(located);
+}
+
+/** Derniers paiements de tous les comptes (administration). */
+export async function latestPayments(limit: number): Promise<PaymentRow[]> {
+  return (await optional(db.select<PaymentRow>('payments', { order: 'created_at.desc', limit: String(limit) }), [], MIGRATION)).map(located);
 }
 
 /** Dernier moyen accepté, pour renouveler en un geste. */
@@ -60,6 +75,7 @@ export async function lastMethod(userId: string): Promise<PaymentMethod | null> 
 /** Choisit le moyen et envoie la demande (simulée). Possible aussi après un échec : « Réessayer ». */
 export async function requestPayment(row: PaymentRow, method: PaymentMethod): Promise<void> {
   if (row.status === 'succeeded' || row.status === 'cancelled') return;
+  if (!(await marketOf(row.country)).methods.includes(method)) return clearMethod(row); // moyen d'un autre pays ou suspendu
   await db.update('payments', { id: eq(row.id), status: 'in.(pending,failed)' }, { status: 'pending', method, reason: null, settled_at: null, requested_at: new Date().toISOString() });
 }
 

@@ -29,7 +29,7 @@ export interface CatalogFilter {
   sort?: 'popularity' | 'recent' | 'title';
 }
 
-export interface CatalogOverride { work_id: string; access: AccessMode | null; rental_price: RentalPrice | null; hidden: boolean; updated_at: string; updated_by: string | null }
+export interface CatalogOverride { work_id: string; access: AccessMode | null; rental_price: RentalPrice | null; hidden: boolean; /** null ou absent : territoires de la fiche. */ territories?: CountryCode[] | null; updated_at: string; updated_by: string | null }
 export interface ProducerInfo { id: string; name: string; city: string }
 
 interface Dataset {
@@ -45,7 +45,7 @@ export function applyOverride(w: Work, o: CatalogOverride | undefined): Work {
   const access = o.access ?? w.access;
   const needsRental = access === 'rental' || access === 'premium_or_rental';
   const price = o.rental_price ?? (w.rental?.price.amount as RentalPrice | undefined) ?? 1000;
-  return { ...w, access, rental: needsRental ? rentalTermsForPrice(price) : undefined };
+  return { ...w, access, territories: o.territories?.length ? o.territories : w.territories, rental: needsRental ? rentalTermsForPrice(price) : undefined };
 }
 
 async function dataset(): Promise<Dataset> {

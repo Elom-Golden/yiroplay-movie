@@ -4,7 +4,8 @@ import { SlidersHorizontal, X } from 'lucide-react';
 import type { Metadata } from 'next';
 import type { AccessMode, CountryCode, WorkType } from '@/domain/types';
 import { listWorks, type CatalogFilter } from '@/services/catalog';
-import { COUNTRIES, GENRES, LANGUAGES, TYPE_LABEL } from '@/data/reference';
+import { COUNTRIES, TYPE_LABEL } from '@/data/reference';
+import { getSettings, taxonomy, taxonomyEntries, type TaxonomySettings } from '@/services/settings';
 import { PosterCard } from '@/ui/cards';
 import { cn } from '@/ui/primitives';
 import { t } from '@/i18n/fr';
@@ -14,7 +15,7 @@ export const metadata: Metadata = { title: 'Catalogue' };
 type SP = Record<string, string | string[] | undefined>;
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 
-function parse(sp: SP): CatalogFilter & { collection?: string } {
+function parse(sp: SP, names: TaxonomySettings): CatalogFilter & { collection?: string } {
   const type = one(sp.type) as WorkType | undefined;
   const access = one(sp.acces) as AccessMode | undefined;
   const country = one(sp.pays) as CountryCode | undefined;
@@ -22,8 +23,8 @@ function parse(sp: SP): CatalogFilter & { collection?: string } {
     type: type && type in TYPE_LABEL ? type : undefined,
     access: access && ['free', 'premium', 'rental'].includes(access) ? access : undefined,
     country: country && country in COUNTRIES ? country : undefined,
-    genre: GENRES.find((g) => g === one(sp.genre)),
-    language: LANGUAGES.find((l) => l === one(sp.langue)),
+    genre: taxonomyEntries(names, 'genres').find((g) => g.name === one(sp.genre))?.name,
+    language: taxonomyEntries(names, 'languages').find((l) => l.name === one(sp.langue))?.name,
     label: one(sp.label) === 'original' ? 'original' : one(sp.label) === 'exclusivite' ? 'exclusivite' : undefined,
     sort: one(sp.tri) === 'recent' ? 'recent' : one(sp.tri) === 'titre' ? 'title' : 'popularity',
   };
@@ -43,7 +44,8 @@ const PARAM: Record<string, string> = { type: 'type', access: 'acces', country: 
 
 async function Catalogue({ searchParams }: { searchParams: Promise<SP> }) {
   const sp = await searchParams;
-  const f = parse(sp);
+  const [{ taxonomy: names }, shown] = await Promise.all([getSettings(), taxonomy()]);
+  const f = parse(sp, names);
   const works = await listWorks(f);
   const href = (patch: Partial<Record<keyof typeof PARAM, string | undefined>>) => {
     const q = new URLSearchParams();
@@ -89,8 +91,8 @@ async function Catalogue({ searchParams }: { searchParams: Promise<SP> }) {
         <SlidersHorizontal className="size-[18px] text-sand" aria-hidden="true" />
         {f.type && <input type="hidden" name="type" value={f.type} />}
         <Select name="pays" label="Pays" value={f.country} options={(Object.keys(COUNTRIES) as CountryCode[]).filter((c) => COUNTRIES[c].demo).map((c) => [c, COUNTRIES[c].name])} />
-        <Select name="genre" label="Genre" value={f.genre} options={GENRES.map((g) => [g, g])} />
-        <Select name="langue" label="Langue" value={f.language} options={LANGUAGES.map((l) => [l, l])} />
+        <Select name="genre" label="Genre" value={f.genre} options={shown.genres.map((g) => [g, g])} />
+        <Select name="langue" label="Langue" value={f.language} options={shown.languages.map((l) => [l, l])} />
         <Select name="acces" label="Accès" value={f.access} options={[['free', t.access.free], ['premium', t.access.premium], ['rental', t.access.rental]]} />
         <button className="h-[34px] rounded-full bg-ember px-4 text-[13px] font-bold text-ink">Filtrer</button>
         {chips.map(([label, key]) => (

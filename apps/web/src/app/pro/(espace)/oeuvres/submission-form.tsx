@@ -8,7 +8,7 @@ import { useActionState, useEffect, useRef, useState } from 'react';
 import { Check, CircleAlert, CloudUpload, FileVideo, Info, Plus, Trash2, X } from 'lucide-react';
 import type { ProductionStatus } from '@/domain/types';
 import {
-  ART_STYLES, ORIGIN_COUNTRIES, POSTER_PALETTES, SUBMISSION_GENRES, SUBMISSION_LANGUAGES, TERRITORIES, TRAILER_MAX_SEC,
+  ART_STYLES, ORIGIN_COUNTRIES, POSTER_PALETTES, TERRITORIES, TRAILER_MAX_SEC,
   submissionIssues, type SubmissionData, type SubmissionIssues,
 } from '@/domain/submission';
 import { formatMoney, RENTAL_PRICES, rentalTermsForPrice } from '@/domain/pricing';
@@ -42,7 +42,10 @@ const ACCESS_OPTIONS = [
 
 const RATINGS = [['TP', 'Tous publics'], ['10+', '10+'], ['13+', '13+'], ['16+', '16+'], ['18+', '18+']] as const;
 
-export function SubmissionForm({ id, initial, status, rejection }: { id?: string; initial?: SubmissionData; status?: ProductionStatus; rejection?: string | null }) {
+/** Choix proposés, plus ceux déjà retenus sur la fiche même s'ils ont été masqués depuis. */
+const withPicked = (names: string[], picked: string[]): [string, string][] => [...new Set([...names, ...picked])].map((n) => [n, n]);
+
+export function SubmissionForm({ options, id, initial, status, rejection }: { options: { genres: string[]; languages: string[] }; id?: string; initial?: SubmissionData; status?: ProductionStatus; rejection?: string | null }) {
   const [data, setData] = useState<SubmissionData>(initial ?? EMPTY_SUBMISSION);
   const [step, setStep] = useState(0);
   const [shown, setShown] = useState<Set<number>>(new Set());
@@ -116,7 +119,7 @@ export function SubmissionForm({ id, initial, status, rejection }: { id?: string
               <textarea id="f-syn" value={data.synopsis} maxLength={600} rows={4} onChange={(e) => set('synopsis', e.target.value)} className={cn(inputCls(err('synopsis')), 'h-auto py-3 leading-relaxed')} />
             </Field>
             <Field label="Genres (2 maximum) *" error={err('genres')} className="md:col-span-2">
-              <Chips options={SUBMISSION_GENRES.map((g) => [g, g])} value={data.genres} onPick={(g) => set('genres', toggle(data.genres, g, 2))} multi />
+              <Chips options={withPicked(options.genres, data.genres)} value={data.genres} onPick={(g) => set('genres', toggle(data.genres, g, 2))} multi />
             </Field>
             <Field label="Pays d’origine *" htmlFor="f-country">
               <select id="f-country" value={data.country} onChange={(e) => set('country', e.target.value as SubmissionData['country'])} className={inputCls()}>
@@ -146,10 +149,10 @@ export function SubmissionForm({ id, initial, status, rejection }: { id?: string
               <TagInput values={data.cast} max={8} onChange={(v) => set('cast', v)} placeholder="Nom, puis Entrée" />
             </Field>
             <Field label="Langues audio *" error={err('audioLanguages')} className="md:col-span-2">
-              <Chips options={SUBMISSION_LANGUAGES.map((l) => [l, l])} value={data.audioLanguages} onPick={(l) => set('audioLanguages', toggle(data.audioLanguages, l, 6))} multi />
+              <Chips options={withPicked(options.languages, data.audioLanguages)} value={data.audioLanguages} onPick={(l) => set('audioLanguages', toggle(data.audioLanguages, l, 6))} multi />
             </Field>
             <Field label="Sous-titres" className="md:col-span-2">
-              <Chips options={SUBMISSION_LANGUAGES.map((l) => [l, l])} value={data.subtitleLanguages} onPick={(l) => set('subtitleLanguages', toggle(data.subtitleLanguages, l, 6))} multi />
+              <Chips options={withPicked(options.languages, data.subtitleLanguages)} value={data.subtitleLanguages} onPick={(l) => set('subtitleLanguages', toggle(data.subtitleLanguages, l, 6))} multi />
             </Field>
             {data.type === 'serie' && <Seasons data={data} setData={setData} error={err('episodes')} />}
           </div>

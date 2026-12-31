@@ -54,7 +54,8 @@ export const fr = {
     trailerNote: 'Bande-annonce de démonstration · animation sans son', trailerEnd: 'Bientôt sur vos écrans', soonOn: 'Sur Yiroplay Movie',
   },
   premium: {
-    title: 'Le cinéma africain,', accent: 'sans interruption', sub: 'Payez à la soirée, à la semaine, au mois ou à l’année avec Mobile Money ou carte. Sans engagement.',
+    pricesFor: (country: string, currency: string) => `Tarifs fictifs pour ce pays : ${country} · ${currency}. Changez de pays dans le bandeau pour voir les autres.`,
+    title: 'Le cinéma africain,', accent: 'sans interruption', sub: 'Payez à la soirée, à la semaine, au mois ou à l’année, avec les moyens de paiement de votre pays. Sans engagement.',
     demo: 'Prix de démonstration — aucun paiement réel', best: 'Le plus choisi', choose: (p: string) => `Choisir ${p}`, extend: (p: string) => `Ajouter ${p}`,
     perks: ['Catalogue Premium et exclusivités', 'Aucune publicité', 'Qualité HD si disponible', '−20 % sur les locations'],
     dayPerks: ['Tout le catalogue Premium', 'Aucune publicité', 'Commence dès le paiement'],
@@ -71,8 +72,8 @@ export const fr = {
     not_in_country: 'Cette œuvre n’est pas diffusée dans votre pays (simulé).', included: 'Cette œuvre est déjà incluse dans votre abonnement Premium.', unavailable: 'La base de démonstration n’est pas à jour : les paiements simulés sont indisponibles.',
   },
   pay: {
-    title: 'Paiement', method: 'Moyen de paiement', phoneNote: 'Numéro fictif proposé pour la démonstration. Il n’est ni envoyé ni enregistré.', phoneError: 'Saisissez un numéro togolais à 8 chiffres, par exemple 90 12 34 56.', cardNote: 'En démonstration, aucun numéro de carte n’est demandé.',
-    payAmount: (a: string) => `Payer ${a}`, waitTitle: 'Validez sur votre téléphone', waitCardTitle: 'Vérification de la carte', waitCard: 'La page sécurisée de votre banque s’ouvrirait ici.', waitNote: 'Démo : la validation est simulée automatiquement, rien n’est débité.', cancel: 'Annuler', simulateRefusal: 'Simuler un refus de l’opérateur',
+    title: 'Paiement', method: 'Moyen de paiement', phoneNote: 'Numéro fictif proposé pour la démonstration. Il n’est ni envoyé ni enregistré.', phoneError: (country: string, example: string) => `Ce numéro ne correspond pas au format utilisé dans ce pays (${country}). Exemple : ${example}.`, cardNote: 'En démonstration, aucun numéro de carte n’est demandé.', redirectNote: (m: string) => `En démonstration, aucune connexion à ${m} n’a lieu et aucun identifiant n’est demandé.`,
+    payAmount: (a: string) => `Payer ${a}`, waitTitle: { phone: 'Validez sur votre téléphone', card: 'Vérification de la carte', redirect: 'Confirmation du paiement' }, waitRedirect: (m: string) => `La page sécurisée de votre service (${m}) s’ouvrirait ici.`, waitCard: 'La page sécurisée de votre banque s’ouvrirait ici.', waitNote: 'Démo : la validation est simulée automatiquement, rien n’est débité.', cancel: 'Annuler', simulateRefusal: 'Simuler un refus de l’opérateur',
     failTitle: 'Paiement non abouti', fail: { refused: 'L’opérateur a refusé la demande (simulation). Vérifiez votre solde ou choisissez un autre moyen.', timeout: 'La demande a expiré avant d’être validée.', already_rented: 'Vous avez déjà une location active pour cette œuvre.' }, notCharged: 'Aucun montant n’a été débité.', retry: 'Réessayer', change: 'Changer de moyen de paiement',
     okPremium: 'Bienvenue dans Premium', okRental: 'Bonne séance', okGift: 'Votre cadeau est prêt', confirmed: 'Paiement de démonstration confirmé.', watch: 'Commencer à regarder', explore: 'Explorer le catalogue', cancelled: 'Paiement annulé',
   },

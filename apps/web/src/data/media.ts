@@ -42,7 +42,7 @@ export function mediaFor(work: Pick<Work, 'id' | 'ageRating'>): MediaSource {
   return n % 2 ? DEMO_FILMS.tears : DEMO_FILMS.sintel;
 }
 
-export interface AdSpot { id: string; title: string; advertiser: string; src: string; durationSec: number }
+export interface AdSpot { id: string; title: string; advertiser: string; src: string; durationSec: number; /** Campagne de l'administration qui diffuse ce spot. */ campaignId?: string }
 
 /** Campagnes fictives : auto-promotion et marques inventées (Q17). */
 export const AD_SPOTS: readonly AdSpot[] = [

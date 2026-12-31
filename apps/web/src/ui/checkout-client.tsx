@@ -1,9 +1,11 @@
 'use client';
 import { useActionState, useEffect, useRef, useState, useTransition } from 'react';
 import { useFormStatus } from 'react-dom';
-import { Check, Copy, CreditCard, Info, LoaderCircle, MessageCircle, Smartphone } from 'lucide-react';
+import { Check, Copy, CreditCard, ExternalLink, Info, LoaderCircle, MessageCircle, Smartphone } from 'lucide-react';
 import { answer, cancel, changeMethod, claim, offer, pay } from '@/app/achats';
-import { isTogoMobile, METHOD_IDS, METHODS, type PaymentMethod } from '@/domain/payment';
+import { isMobileNumber, MARKETS, METHODS, type MethodFlow, type PaymentMethod } from '@/domain/markets';
+import type { MarketCode } from '@/domain/types';
+import { COUNTRIES } from '@/data/reference';
 import { t } from '@/i18n/fr';
 import { Button, cn } from './primitives';
 
@@ -13,30 +15,33 @@ export function Submit({ children, ...p }: React.ComponentProps<typeof Button>) 
   return <Button type="submit" disabled={pending} aria-busy={pending} {...p}>{pending && <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />}{children}</Button>;
 }
 
-const DEMO_NUMBER = '90 12 34 56';
+const FLOW_ICON: Record<MethodFlow, typeof Smartphone> = { phone: Smartphone, card: CreditCard, redirect: ExternalLink };
+const demoNumber = (country: MarketCode) => MARKETS[country].phone?.example ?? '';
 
 /** Choix du moyen. Le numéro saisi est vérifié ici et ne quitte pas le navigateur. */
-export function MethodChooser({ reference, amount }: { reference: string; amount: string }) {
-  const [method, setMethod] = useState<PaymentMethod>('tmoney');
-  const [phone, setPhone] = useState(DEMO_NUMBER);
+export function MethodChooser({ reference, amount, country, methods }: { reference: string; amount: string; country: MarketCode; methods: PaymentMethod[] }) {
+  const [method, setMethod] = useState<PaymentMethod>(methods[0]);
+  const [phone, setPhone] = useState(demoNumber(country));
   const [error, setError] = useState('');
   const [pending, start] = useTransition();
   const m = METHODS[method];
+  const mobile = MARKETS[country].phone;
+  const askPhone = m.flow === 'phone' && mobile;
   return (
     <form
       noValidate
       onSubmit={(e) => {
         e.preventDefault();
-        if (m.mobile && !isTogoMobile(phone)) { setError(t.pay.phoneError); return; }
-        try { if (m.mobile) sessionStorage.setItem('yp_pay_phone', phone); } catch { /* stockage refusé : le numéro n'est pas rappelé */ }
+        if (askPhone && !isMobileNumber(country, phone)) { setError(t.pay.phoneError(COUNTRIES[country].name, mobile.example)); return; }
+        try { if (askPhone) sessionStorage.setItem(`yp_pay_phone_${country}`, phone); } catch { /* stockage refusé : le numéro n'est pas rappelé */ }
         start(() => pay(reference, method));
       }}
     >
       <fieldset className="flex flex-col gap-2.5">
         <legend className="mb-2.5 text-[11px] font-extrabold uppercase tracking-[0.2em] text-taupe">{t.pay.method}</legend>
-        {METHOD_IDS.map((id) => {
+        {methods.map((id) => {
           const on = id === method;
-          const Icon = METHODS[id].mobile ? Smartphone : CreditCard;
+          const Icon = FLOW_ICON[METHODS[id].flow];
           return (
             <label key={id} className={cn('flex cursor-pointer items-center gap-3.5 rounded-panel border px-4 py-4 has-focus-visible:outline-3 has-focus-visible:outline-amber', on ? 'border-ember bg-ember/10' : 'border-line bg-white/4 hover:border-line-2')}>
               <span className="flex size-10 items-center justify-center rounded-[10px] border border-line-2 bg-white/5"><Icon className="size-[18px]" aria-hidden="true" /></span>
@@ -46,16 +51,16 @@ export function MethodChooser({ reference, amount }: { reference: string; amount
           );
         })}
       </fieldset>
-      {m.mobile ? (
+      {askPhone ? (
         <div className="mt-5">
           <label htmlFor="pay-phone" className="text-[13px] font-semibold">Numéro {m.label}</label>
           <div className={cn('mt-1.5 flex h-13 items-center rounded-xl border bg-white/4 px-4 focus-within:border-ember', error ? 'border-danger' : 'border-line-2')}>
-            <span className="border-r border-line-2 pr-3 text-sm font-semibold text-sand">TG +228</span>
+            <span className="border-r border-line-2 pr-3 text-sm font-semibold text-sand">{country} +{mobile.dial}</span>
             <input id="pay-phone" inputMode="tel" autoComplete="off" value={phone} onChange={(e) => { setPhone(e.target.value); setError(''); }} aria-invalid={!!error} aria-describedby="pay-phone-note" className="h-12 min-w-0 flex-1 bg-transparent pl-3 text-[15px] outline-none" />
           </div>
           <p id="pay-phone-note" role={error ? 'alert' : undefined} className={cn('mt-2 flex gap-1.5 text-[12px]', error ? 'text-danger-text' : 'text-taupe')}><Info className="mt-px size-3.5 shrink-0" aria-hidden="true" />{error || t.pay.phoneNote}</p>
         </div>
-      ) : <p className="mt-5 flex gap-1.5 text-[12.5px] text-taupe"><Info className="mt-px size-3.5 shrink-0" aria-hidden="true" />{t.pay.cardNote}</p>}
+      ) : <p className="mt-5 flex gap-1.5 text-[12.5px] text-taupe"><Info className="mt-px size-3.5 shrink-0" aria-hidden="true" />{m.flow === 'card' ? t.pay.cardNote : t.pay.redirectNote(m.label)}</p>}
       <Button type="submit" size="lg" disabled={pending} className="mt-7 w-full">{pending && <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />}{t.pay.payAmount(amount)}</Button>
     </form>
   );
@@ -64,26 +69,27 @@ export function MethodChooser({ reference, amount }: { reference: string; amount
 const ANSWER_AFTER_MS = 4000;
 
 /** Attente de la validation sur le téléphone ; la réponse de l'opérateur est simulée. */
-export function WaitingForApproval({ reference, method }: { reference: string; method: PaymentMethod }) {
-  const [phone, setPhone] = useState(DEMO_NUMBER);
+export function WaitingForApproval({ reference, method, country }: { reference: string; method: PaymentMethod; country: MarketCode }) {
+  const example = demoNumber(country);
+  const [phone, setPhone] = useState(example);
   const [pending, start] = useTransition();
   const done = useRef(false);
   useEffect(() => {
-    const show = setTimeout(() => { try { setPhone(sessionStorage.getItem('yp_pay_phone') || DEMO_NUMBER); } catch { /* stockage refusé */ } }, 0);
+    const show = setTimeout(() => { try { setPhone(sessionStorage.getItem(`yp_pay_phone_${country}`) || example); } catch { /* stockage refusé */ } }, 0);
     const id = setTimeout(() => { if (!done.current) { done.current = true; start(() => answer(reference, true)); } }, ANSWER_AFTER_MS);
     return () => { clearTimeout(show); clearTimeout(id); };
-  }, [reference]);
+  }, [reference, country, example]);
   const act = (fn: () => Promise<void>) => { if (done.current) return; done.current = true; start(fn); };
   const m = METHODS[method];
-  const Icon = m.mobile ? Smartphone : CreditCard;
+  const Icon = FLOW_ICON[m.flow];
   return (
     <div className="pt-10 text-center">
       <div className="relative mx-auto flex size-[104px] items-center justify-center">
         <span className="absolute inset-0 animate-spin rounded-full border-[3px] border-ember/25 border-t-ember [animation-duration:1.4s]" aria-hidden="true" />
         <Icon className="size-9 text-amber" aria-hidden="true" />
       </div>
-      <h2 className="mt-6 text-xl font-extrabold">{m.mobile ? t.pay.waitTitle : t.pay.waitCardTitle}</h2>
-      <p role="status" className="mx-auto mt-2.5 max-w-[340px] text-sm leading-relaxed text-sand">{m.mobile ? <>Une demande de paiement {m.label} serait envoyée au <b className="text-ivory">{phone}</b>. Vous saisiriez alors votre code secret sur votre téléphone, jamais ici.</> : t.pay.waitCard}</p>
+      <h2 className="mt-6 text-xl font-extrabold">{t.pay.waitTitle[m.flow]}</h2>
+      <p role="status" className="mx-auto mt-2.5 max-w-[340px] text-sm leading-relaxed text-sand">{m.flow === 'phone' ? <>Une demande de paiement {m.label} serait envoyée au <b className="text-ivory">{phone}</b>. Vous saisiriez alors votre code secret sur votre téléphone, jamais ici.</> : m.flow === 'card' ? t.pay.waitCard : t.pay.waitRedirect(m.label)}</p>
       <div className="mt-10 flex flex-col gap-2.5">
         <Button type="button" variant="secondary" size="md" disabled={pending} onClick={() => act(() => cancel(reference))}>{t.pay.cancel}</Button>
         <Button type="button" variant="ghost" size="sm" disabled={pending} onClick={() => act(() => answer(reference, false))}>{t.pay.simulateRefusal}</Button>

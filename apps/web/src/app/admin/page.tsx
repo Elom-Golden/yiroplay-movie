@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { Suspense } from 'react';
-import { ChevronRight, Clapperboard, Crown, Film, FolderOpen, Info, Users } from 'lucide-react';
+import { Clapperboard, Crown, Film, FolderOpen, Info, Users } from 'lucide-react';
 import { TYPE_LABEL } from '@/data/reference';
 import { db, eq } from '@/services/db';
 import { requireAdmin, type ProducerRow } from '@/services/guards';
@@ -69,9 +69,9 @@ async function Dashboard() {
               </ul>
             )}
           </Panel>
-          <Panel title="Publicité" aside={<span className="text-[11.5px] text-taupe">Spots fictifs</span>}>
+          <Panel title="Publicité" aside={<Link href="/admin/publicite" className="text-[13px] font-semibold text-amber hover:underline">Gérer</Link>}>
             <table className="w-full text-[12.5px] tabular-nums">
-              <thead><tr className="text-right text-[11px] text-taupe"><th className="pb-1.5 text-left font-semibold">Campagne</th><th className="font-semibold">Affichages</th><th className="font-semibold">Passés</th></tr></thead>
+              <thead><tr className="text-right text-[11px] text-taupe"><th className="pb-1.5 text-left font-semibold">Spot fictif</th><th className="font-semibold">Affichages</th><th className="font-semibold">Passés</th></tr></thead>
               <tbody>
                 {AD_SPOTS.map((s) => {
                   const a = ads.find((x) => x.spot_id === s.id);
@@ -91,7 +91,6 @@ async function Dashboard() {
           </Panel>
         </div>
       </div>
-      <p className="mt-6 flex items-center gap-1.5 text-[12px] text-taupe">Gestion commerciale, réglage des campagnes et territoires : lot 6 bis de la phase 3. <ChevronRight className="size-3" /></p>
     </>
   );
 }

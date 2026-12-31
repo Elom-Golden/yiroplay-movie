@@ -2,15 +2,16 @@ import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import type { Metadata } from 'next';
 import type { CountryCode } from '@/domain/types';
+import { taxonomy } from '@/services/settings';
 import { listWorks } from '@/services/catalog';
-import { COUNTRIES, LANGUAGES } from '@/data/reference';
+import { COUNTRIES } from '@/data/reference';
 
 export const metadata: Metadata = { title: 'Explorer l’Afrique' };
 
 const GLOW: Partial<Record<CountryCode, string>> = { TG: '#FF9A3D', NG: '#3AAA35', GH: '#F2C14E', CI: '#FF7A1A', SN: '#7FD36B', CM: '#6FD3E0', ZA: '#8F84FF' };
 
 export default async function ExplorePage() {
-  const works = await listWorks();
+  const [works, { languages }] = await Promise.all([listWorks(), taxonomy()]);
   const countries = (Object.keys(GLOW) as CountryCode[]).map((c) => ({
     code: c, name: COUNTRIES[c].name, count: works.filter((w) => w.country === c).length,
     langs: [...new Set(works.filter((w) => w.country === c).flatMap((w) => w.audioLanguages))].slice(0, 3),
@@ -37,7 +38,7 @@ export default async function ExplorePage() {
 
       <h2 className="relative mb-3 mt-9 text-[11px] font-extrabold uppercase tracking-[0.2em] text-taupe">Par langue</h2>
       <div className="relative flex flex-wrap gap-2.5">
-        {LANGUAGES.map((l) => (
+        {languages.map((l) => (
           <Link key={l} href={`/catalogue?langue=${encodeURIComponent(l)}`} className="flex h-10 items-center rounded-full border border-line-2 bg-white/3 px-4 text-sm font-semibold text-sand hover:border-ember hover:text-amber">{l}</Link>
         ))}
       </div>

@@ -11,11 +11,12 @@ import 'server-only';
 import { cache } from 'react';
 import { cookies } from 'next/headers';
 import { io } from 'next/cache';
-import type { CountryCode, PlanId, Rental, Role, Subscription } from '@/domain/types';
+import type { Currency, MarketCode, PlanId, Rental, Role, Subscription } from '@/domain/types';
 import { addDays, PLANS } from '@/domain/pricing';
 import type { Viewer } from '@/domain/access';
-import { SIMULATED_COUNTRIES } from '@/data/reference';
+import { HOME_MARKET, isOpen, MARKETS } from '@/domain/markets';
 import { db, eq } from './db';
+import { getSettings, marketOf, type Market } from './settings';
 import { decodeSession, encodeSession, SESSION_MAX_AGE } from './session-token';
 
 export const SESSION_COOKIE = 'yp_session';
@@ -47,7 +48,7 @@ export interface ProfileRow {
   created_at: string;
 }
 
-interface RentalRow { id: string; work_id: string; rented_at: string; first_played_at: string | null; price_paid: number; discount_pct: number }
+interface RentalRow { id: string; work_id: string; rented_at: string; first_played_at: string | null; price_paid: number; discount_pct: number; /** Absente avant la migration 0005 (tout était en FCFA). */ currency?: Currency }
 
 export interface DemoState {
   userId: string;
@@ -111,9 +112,10 @@ export const readState = cache(async (): Promise<DemoState | null> => {
   return userId ? loadState(userId) : null;
 });
 
-export async function readCountry(): Promise<CountryCode> {
-  const c = (await cookies()).get(COUNTRY_COOKIE)?.value as CountryCode | undefined;
-  return c && SIMULATED_COUNTRIES.includes(c) ? c : 'TG';
+/** Pays simulé ; un pays fermé par l'administration ramène au pays de lancement. */
+export async function readCountry(): Promise<MarketCode> {
+  const c = (await cookies()).get(COUNTRY_COOKIE)?.value as MarketCode | undefined;
+  return c && Object.hasOwn(MARKETS, c) && isOpen((await getSettings()).markets, c) ? c : HOME_MARKET;
 }
 
 export function subscriptionOf(s: Pick<DemoState, 'userId' | 'plan' | 'planStartedAt' | 'planEndsAt'>, now = new Date()): Subscription | null {
@@ -125,17 +127,19 @@ export function subscriptionOf(s: Pick<DemoState, 'userId' | 'plan' | 'planStart
 export function rentalsOf(s: DemoState): Rental[] {
   return s.rentals.map((r) => ({
     id: r.id, userId: s.userId, workId: r.work_id, rentedAt: r.rented_at, firstPlayedAt: r.first_played_at ?? undefined,
-    terms: { price: { amount: r.price_paid, currency: 'XOF' }, startWindowDays: 30, accessHours: 48, premiumDiscountPct: r.discount_pct },
-    pricePaid: { amount: r.price_paid, currency: 'XOF' },
+    terms: { price: { amount: r.price_paid, currency: r.currency ?? 'XOF' }, startWindowDays: 30, accessHours: 48, premiumDiscountPct: r.discount_pct },
+    pricePaid: { amount: r.price_paid, currency: r.currency ?? 'XOF' },
   }));
 }
 
 /** Vue « domaine » du spectateur courant, utilisée par les règles d'accès. */
-export async function currentViewer(): Promise<{ viewer: Viewer; state: DemoState | null; role: Role | null }> {
+export async function currentViewer(): Promise<{ viewer: Viewer; state: DemoState | null; role: Role | null; market: Market }> {
   const [state, country] = await Promise.all([readState(), readCountry()]);
+  const market = await marketOf(country);
   await io();
   return {
     state,
+    market,
     role: state?.role ?? null,
     viewer: { userId: state?.userId ?? null, subscription: state ? subscriptionOf(state) : null, rentals: state ? rentalsOf(state) : [], country },
   };

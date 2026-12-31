@@ -9,7 +9,7 @@ import { episodesOf, overallPct, watchedFraction, type PlaybackMark } from '@/do
 import { markFirstPlay } from '@/domain/rental';
 import type { Work } from '@/domain/types';
 import { mediaFor } from '@/data/media';
-import { db, eq, optional as optionalDb } from './db';
+import { db, DbError, eq, optional as optionalDb } from './db';
 import { getWork } from './catalog';
 import { currentViewer } from './session';
 
@@ -61,10 +61,15 @@ export async function saveProgress(workId: string, episodeId: string, positionSe
   return true;
 }
 
-export async function logAdEvent(workId: string, e: { spotId: string; breakKind: 'preroll' | 'midroll'; kind: 'impression' | 'complete' | 'skip' }): Promise<boolean> {
+export async function logAdEvent(workId: string, e: { spotId: string; campaignId?: string; breakKind: 'preroll' | 'midroll'; kind: 'impression' | 'complete' | 'skip' }): Promise<boolean> {
   const g = await authorize(workId);
   if (!g || !g.decision.withAds) return false; // jamais d'impression pour un abonné Premium (Q13)
-  await optional(db.insert('ad_events', { spot_id: e.spotId, work_id: g.work.id, user_id: g.userId, break_kind: e.breakKind, kind: e.kind }), []);
+  const row = { spot_id: e.spotId, work_id: g.work.id, user_id: g.userId, break_kind: e.breakKind, kind: e.kind, ...(e.campaignId ? { campaign_id: e.campaignId } : {}) };
+  try {
+    await optional(db.insert('ad_events', row), []);
+  } catch (err) {
+    if (!(err instanceof DbError && err.code === '23503')) throw err; // campagne supprimée pendant la lecture : rien à compter
+  }
   return true;
 }
 

@@ -31,7 +31,7 @@ async function Settings({ searchParams }: PageProps<'/admin/parametres'>) {
           <li>comptes et productions créés pendant la démonstration supprimés ;</li>
           <li>Ma liste, progression et réactions des comptes de démo restaurées ;</li>
           <li>productions d’exemple à chaque statut et demande de producteur en attente recréées ;</li>
-          <li>réglages du catalogue (accès, prix, masquage) annulés.</li>
+          <li>réglages du catalogue, tarifs, pays, genres et campagnes publicitaires remis à leur valeur de départ.</li>
         </ul>
         <p className="mb-4 text-[12px] text-taupe">Dernière réinitialisation : {meta ? fmtDateTime(String(meta.value)) : '—'}</p>
         <form action={resetDemo} className="flex flex-wrap items-end gap-3">

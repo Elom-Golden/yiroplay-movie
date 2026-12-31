@@ -6,7 +6,7 @@ import type { Metadata } from 'next';
 import { io } from 'next/cache';
 import { rent } from '@/app/achats';
 import { isRentable, quote } from '@/domain/payment';
-import { formatMoney } from '@/domain/pricing';
+import { formatMoney, localRental } from '@/domain/pricing';
 import { t } from '@/i18n/fr';
 import { getWork } from '@/services/catalog';
 import { currentViewer } from '@/services/session';
@@ -21,14 +21,14 @@ export default function RentPage(props: PageProps<'/location/[slug]'>) {
 }
 
 async function Rent({ params, searchParams }: PageProps<'/location/[slug]'>) {
-  const [{ slug }, q, { viewer }] = await Promise.all([params, searchParams, currentViewer()]);
+  const [{ slug }, q, { viewer, market }] = await Promise.all([params, searchParams, currentViewer()]);
   const work = await getWork(slug);
   if (!work) notFound();
   await io();
-  const price = quote({ kind: 'rental', work }, viewer, new Date());
+  const price = quote({ kind: 'rental', work }, viewer, new Date(), market.grid);
   const error = !price.ok ? t.refused[price.reason] : typeof q.erreur === 'string' ? t.refused[q.erreur as keyof typeof t.refused] : undefined;
   const back = `/oeuvre/${work.slug}`;
-  const base = work.rental?.price;
+  const base = work.rental && localRental(work.rental, market.grid).price;
   return (
     <section className="rounded-[22px] border border-line-2 bg-modal p-5 shadow-modal sm:p-8" aria-label={`${t.rental.kicker} : ${work.title}`}>
       <div className="flex gap-5">
@@ -47,7 +47,7 @@ async function Rent({ params, searchParams }: PageProps<'/location/[slug]'>) {
           <div className="mt-6">
             <Receipt total={[t.rental.total, formatMoney(price.amount)]} rows={[
               [t.rental.price, price.discountPct ? <s key="p" className="font-semibold text-taupe">{formatMoney(base)}</s> : formatMoney(base)],
-              ...(price.discountPct ? [[<span key="d" className="flex items-center gap-1.5"><Crown className="size-4 text-green-text" aria-hidden="true" />{t.rental.discount(price.discountPct)}</span>, <span key="v" className="text-green-text">−{formatMoney({ ...base, amount: base.amount - price.amount.amount })}</span>] as [React.ReactNode, React.ReactNode]] : []),
+              ...(price.discountPct ? [[<span key="d" className="flex items-center gap-1.5"><Crown className="size-4 text-green-text" aria-hidden="true" />{t.rental.discount(price.discountPct)}</span>, <span key="v" className="text-green-text">−{formatMoney({ ...base, amount: Math.round((base.amount - price.amount.amount) * 100) / 100 })}</span>] as [React.ReactNode, React.ReactNode]] : []),
             ]} />
           </div>
           <form action={rent} className="mt-5 flex flex-col-reverse gap-3 sm:flex-row">

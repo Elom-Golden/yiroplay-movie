@@ -6,7 +6,7 @@
 import { redirect } from 'next/navigation';
 import { refresh } from 'next/cache';
 import { z } from 'zod';
-import { METHOD_IDS } from '@/domain/payment';
+import { METHOD_IDS } from '@/domain/markets';
 import { PLAN_IDS } from '@/domain/pricing';
 import { isAvailableIn } from '@/domain/access';
 import { getWork, getWorksByIds } from '@/services/catalog';

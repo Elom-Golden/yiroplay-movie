@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
 import { requireProducer } from '@/services/guards';
+import { taxonomy } from '@/services/settings';
 import { PageHead } from '@/ui/dashboard';
 import { SubmissionForm } from '../submission-form';
 
@@ -16,5 +17,5 @@ export default function NewSubmissionPage() {
 
 async function Guarded() {
   await requireProducer('/pro/oeuvres/nouvelle');
-  return <SubmissionForm />;
+  return <SubmissionForm options={await taxonomy()} />;
 }

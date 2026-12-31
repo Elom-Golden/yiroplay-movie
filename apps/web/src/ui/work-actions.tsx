@@ -3,7 +3,7 @@ import { Clapperboard, Crown, Globe, Ticket, Timer } from 'lucide-react';
 import type { Work } from '@/domain/types';
 import { activeRental, decideAccess, isPremium } from '@/domain/access';
 import { formatRemaining, rentalPrice, rentalState } from '@/domain/rental';
-import { formatMoney } from '@/domain/pricing';
+import { formatMoney, localRental } from '@/domain/pricing';
 import { COUNTRIES } from '@/data/reference';
 import { currentViewer } from '@/services/session';
 import { t } from '@/i18n/fr';
@@ -15,14 +15,14 @@ import { ListToggle, Reactions } from './work-actions-client';
  * Lit la session : à placer dans un <Suspense>.
  */
 export async function WorkActions({ work, compact = false, withReactions = false }: { work: Work; compact?: boolean; withReactions?: boolean }) {
-  const { viewer, state } = await currentViewer();
+  const { viewer, state, market } = await currentViewer();
   await io(); // l'heure courante est lue à chaque requête, jamais figée dans la coque statique
   const now = new Date();
   const decision = decideAccess(work, viewer, now);
   const premium = isPremium(viewer.subscription, now);
   const rental = activeRental(work, viewer.rentals, now);
   const inList = !!state?.list.includes(work.id);
-  const price = work.rental ? formatMoney(rentalPrice(work.rental, premium)) : '';
+  const price = work.rental ? formatMoney(rentalPrice(localRental(work.rental, market.grid), premium)) : '';
   const trailer = (
     <ButtonLink href={`/lecture/${work.slug}?bande-annonce=1`} variant="secondary">
       <Clapperboard className="size-[18px]" aria-hidden="true" /> {t.actions.trailer}

@@ -20,8 +20,29 @@
 | **4 · Abonnement et location (enrichi)** | Formules Premium, location 30 j / 48 h, parcours Mobile Money simulé (TMoney, Flooz, carte), confirmation et échec, Mes locations, historique, notifications, **pass 24 h, offrir un film ou un abonnement, budget data, premières corrections de sécurité** | ✅ En ligne (30/12) | Lot 2 |
 | **5 · Espace producteur** | Inscription validée par l'administration, tableau de bord, soumission par étapes (film et série), envoi vidéo simulé, aperçu d'affiche, suivi, motif de refus et resoumission, statistiques et revenus « estimation de démonstration » | ✅ Livré (21/12) | — |
 | **6 · Administration** | Tableau de bord, file de validation, examen et refus motivé, publication, catalogue (accès, prix, visibilité), producteurs (validation, refus motivé, suspension), utilisateurs, réinitialisation | ✅ Livré (21/12) | — |
-| **6 bis · Administration commerciale** | Formules et tarifs, campagnes publicitaires, territoires et taxonomie administrables | ⏳ | Lot 4 (abonnements) |
+| **6 bis · Pays et administration commerciale** | 21 pays et 11 monnaies, moyens de paiement simulés de chaque pays ; tarifs, campagnes publicitaires, pays de diffusion, genres et langues administrables | 🟡 Développé (31/12), script `0005` et mise en ligne à valider | Lot 4 (abonnements) |
 | **7 · Qualité et mise en ligne** | Tests de bout en bout (Playwright), accessibilité, performances, vérification responsive, guide d'utilisation, **mise en production après votre confirmation** | ⏳ | Lots 2 à 6 |
+
+## Lot 6 bis — développé le 31/12
+
+**Base** : `0005_pays_offres_campagnes.sql` à exécuter dans Supabase **avant** la mise en ligne. La version précédente du site fonctionne avec cette base. Sans le script, le nouveau site reste consultable, mais les achats simulés et les réglages affichent un message.
+
+**Pays et paiements** (`src/domain/markets.ts`)
+- Afrique de l'Ouest : Togo, Bénin, Côte d'Ivoire, Sénégal, Mali, Burkina Faso, Niger, Guinée. Afrique centrale et océan Indien : Cameroun, Gabon, Congo-Brazzaville, Tchad, Centrafrique, RD Congo, Madagascar. Diaspora : France, États-Unis, Canada. Conservés : Nigeria, Ghana, Afrique du Sud.
+- Pas encore couverts : Rwanda, Burundi, Djibouti, Comores.
+- Chaque pays a sa monnaie, ses moyens de paiement et son format de numéro. **Tout est simulé** : aucun opérateur n'est contacté, le numéro ne quitte pas le navigateur.
+- Le pays et la monnaie sont figés à l'ouverture du paiement. Un moyen mémorisé dans un autre pays n'est pas réutilisé au renouvellement.
+- Opérateurs relevés le 31/12 dans les listes de pawaPay et Payfonte ; TMoney s'appelle désormais Mixx by Yas. À revérifier avec un prestataire avant tout paiement réel.
+
+**Administration**
+- *Tarifs* : une grille par monnaie (4 formules, 3 paliers de location). Ce sont des prix fictifs, pas des conversions. Les mentions « 2 mois offerts » et « Économisez 30 % » sont recalculées.
+- *Publicité* : campagnes fictives par pays, période, priorité et plafond d'affichages ; sans campagne en cours, la lecture se fait sans coupure. Les vidéos restent les 3 spots de démonstration.
+- *Pays et diffusion* : pays ouverts, moyens suspendus, pays où chaque œuvre peut être regardée. Le Togo reste toujours ouvert.
+- *Genres et langues* : ajout, masquage, suppression d'un ajout inutilisé. Pas de renommage.
+- *Transactions* : totaux par monnaie, jamais additionnés entre elles.
+- Les revenus estimés des producteurs restent en FCFA.
+
+**Vérifications** : 73 tests unitaires ; `pays.mjs` (12), `achats.mjs` (10), `parcours.mjs` (27) et `lecteur.mjs` (15) dans Chromium, sur un serveur local et une copie locale de la base.
 
 ## Films libres — en ligne le 31/12
 

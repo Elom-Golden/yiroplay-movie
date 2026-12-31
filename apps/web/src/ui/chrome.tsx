@@ -7,6 +7,7 @@ import { listNotices } from '@/services/notifications';
 import { logout } from '@/app/actions';
 import { t } from '@/i18n/fr';
 import { ButtonLink } from './primitives';
+import { getSettings } from '@/services/settings';
 import { CountrySelect, MobileTabBar, NavLinks } from './chrome-client';
 
 /** Bandeau permanent « Version de démonstration » + pays simulé (Q29, Q36). */
@@ -24,7 +25,8 @@ export function DemoBanner() {
 }
 
 async function CountryFromCookie() {
-  return <CountrySelect country={await readCountry()} />;
+  const [country, { markets }] = await Promise.all([readCountry(), getSettings()]);
+  return <CountrySelect country={country} closed={markets.closed} />;
 }
 
 export function Logo({ compactOnMobile = true }: { compactOnMobile?: boolean }) {

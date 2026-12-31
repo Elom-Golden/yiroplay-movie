@@ -10,14 +10,23 @@ export const COUNTRIES: Record<CountryCode, { name: string; demo: boolean }> = {
   CM: { name: 'Cameroun', demo: true },
   ZA: { name: 'Afrique du Sud', demo: true },
   BJ: { name: 'Bénin', demo: false },
+  ML: { name: 'Mali', demo: false },
+  BF: { name: 'Burkina Faso', demo: false },
+  NE: { name: 'Niger', demo: false },
+  GN: { name: 'Guinée', demo: false },
+  GA: { name: 'Gabon', demo: false },
+  CG: { name: 'Congo-Brazzaville', demo: false },
+  TD: { name: 'Tchad', demo: false },
+  CF: { name: 'Centrafrique', demo: false },
+  CD: { name: 'RD Congo', demo: false },
+  MG: { name: 'Madagascar', demo: false },
+  US: { name: 'États-Unis', demo: false },
+  CA: { name: 'Canada', demo: false },
   FR: { name: 'France', demo: false },
   NL: { name: 'Pays-Bas', demo: false },
   IN: { name: 'Inde', demo: false },
   WORLD: { name: 'Monde', demo: false },
 };
-
-/** Pays proposés dans le sélecteur « pays simulé » du bandeau de démonstration. */
-export const SIMULATED_COUNTRIES: CountryCode[] = ['TG', 'NG', 'GH', 'CI', 'SN', 'CM', 'ZA', 'BJ', 'FR'];
 
 export const LANGUAGES = ['Français', 'Anglais', 'Éwé', 'Mina', 'Yoruba', 'Twi', 'Wolof', 'Bambara', 'Haoussa', 'Zoulou'] as const;
 

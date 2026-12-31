@@ -8,7 +8,7 @@ import { useRouter } from 'next/navigation';
 import type Hls from 'hls.js';
 import { ArrowLeft, Check, Gauge, Info, ListVideo, LoaderCircle, Lock, Maximize, Minimize, Pause, PictureInPicture2, RefreshCw, RotateCcw, RotateCw, Subtitles, Volume2, VolumeX, WifiOff } from 'lucide-react';
 import type { PlaybackEvent } from '@/app/api/lecture/route';
-import { AD_SPOTS, type AdSpot, type MediaSource } from '@/data/media';
+import type { AdSpot, MediaSource } from '@/data/media';
 import { dueBreak, needsPreroll, pickSpots, type AdBreak } from '@/domain/ads';
 import { formatBytes, qualityForBudget } from '@/domain/data-budget';
 import { formatClock } from '@/domain/playback';
@@ -28,6 +28,8 @@ export interface PlayerProps {
   workDurationSec: number;
   /** null : aucune publicité (Premium, location). */
   breaks: AdBreak[] | null;
+  /** Tour de diffusion des campagnes en cours dans le pays du spectateur. */
+  spots: AdSpot[];
   skipAfterSec: number;
   reaction: 'like' | 'love' | null;
   suggestions: (PosterInfo & { synopsis: string })[];
@@ -55,7 +57,7 @@ function post(event: PlaybackEvent, beacon = false): Promise<number> {
 type Failure = { kind: 'network' | 'media'; at: number } | null;
 type Menu = 'settings' | 'episodes' | null;
 
-export function Player({ work, episode, episodes, media, startAtSec, workDurationSec, breaks, skipAfterSec, reaction, suggestions }: PlayerProps) {
+export function Player({ work, episode, episodes, media, startAtSec, workDurationSec, breaks, spots, skipAfterSec, reaction, suggestions }: PlayerProps) {
   const router = useRouter();
   const video = useRef<HTMLVideoElement>(null);
   const hls = useRef<Hls | null>(null);
@@ -130,9 +132,9 @@ export function Player({ work, episode, episodes, media, startAtSec, workDuratio
   const openBreak = useCallback((brk: AdBreak) => {
     video.current?.pause();
     setMenu(null);
-    setAd({ brk, spots: pickSpots(AD_SPOTS, brk, workDurationSec, adTurn.current) });
+    setAd({ brk, spots: pickSpots(spots, brk, workDurationSec, adTurn.current) });
     adTurn.current += 1;
-  }, [workDurationSec]);
+  }, [workDurationSec, spots]);
 
   /** Lance la lecture : pré-roll d'abord si elle est due. */
   const begin = useCallback(() => {
@@ -152,7 +154,7 @@ export function Player({ work, episode, episodes, media, startAtSec, workDuratio
     setAd(null);
     void playContent();
   }, [ad, playContent]);
-  const adEvent = useCallback((spotId: string, kind: AdEventKind) => { void post({ type: 'ad', workId: work.id, spotId, breakKind: ad?.brk.kind ?? 'preroll', kind }); }, [work.id, ad]);
+  const adEvent = useCallback((spot: AdSpot, kind: AdEventKind) => { void post({ type: 'ad', workId: work.id, spotId: spot.id, campaignId: spot.campaignId, breakKind: ad?.brk.kind ?? 'preroll', kind }); }, [work.id, ad]);
 
   // ---------------------------------------------------------------- source vidéo
   /** Plafond effectif de la qualité automatique : le plus bas entre le choix du spectateur et son budget data. */

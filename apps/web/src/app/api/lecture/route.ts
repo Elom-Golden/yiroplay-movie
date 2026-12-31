@@ -11,7 +11,7 @@ const id = z.string().min(1).max(80).regex(/^[a-z0-9-]+$/);
 const Body = z.discriminatedUnion('type', [
   z.object({ type: z.literal('start'), workId: id }),
   z.object({ type: z.literal('progress'), workId: id, episodeId: id.or(z.literal('')), positionSec: z.number().min(0).max(86_400) }),
-  z.object({ type: z.literal('ad'), workId: id, spotId: z.enum(AD_SPOTS.map((s) => s.id) as [string, ...string[]]), breakKind: z.enum(['preroll', 'midroll']), kind: z.enum(['impression', 'complete', 'skip']) }),
+  z.object({ type: z.literal('ad'), workId: id, spotId: z.enum(AD_SPOTS.map((s) => s.id) as [string, ...string[]]), campaignId: z.uuid().optional(), breakKind: z.enum(['preroll', 'midroll']), kind: z.enum(['impression', 'complete', 'skip']) }),
 ]);
 export type PlaybackEvent = z.infer<typeof Body>;
 

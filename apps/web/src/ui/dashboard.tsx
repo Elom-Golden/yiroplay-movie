@@ -118,7 +118,7 @@ export function ProducerStatusPill({ status }: { status: keyof typeof PRODUCER_S
 /** Tableau des espaces de gestion (classe « tb » de la maquette). */
 export function Table({ head, children, className }: { head: ReactNode[]; children: ReactNode; className?: string }) {
   return (
-    <div className={cn('overflow-x-auto', className)}>
+    <div className={cn('relative overflow-x-auto', className)}>
       <table className="w-full min-w-[640px] border-collapse text-left text-[13px]">
         <thead>
           <tr className="text-[11px] font-bold uppercase tracking-[0.12em] text-taupe">{head.map((h, i) => <th key={i} className="border-b border-line px-3 py-3 font-bold">{h}</th>)}</tr>

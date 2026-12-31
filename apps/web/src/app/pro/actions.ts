@@ -5,17 +5,18 @@
 import { redirect } from 'next/navigation';
 import { refresh } from 'next/cache';
 import { z } from 'zod';
-import { isComplete, slugify, SubmissionDraftSchema, submissionIssues, type SubmissionIssues } from '@/domain/submission';
+import { isComplete, ORIGIN_COUNTRIES, slugify, SubmissionDraftSchema, submissionIssues, type SubmissionIssues } from '@/domain/submission';
 import { canTransition } from '@/domain/production';
 import { db, eq } from '@/services/db';
 import { requireProducer, requireUser, type ProducerRow } from '@/services/guards';
+import { getSettings, taxonomyEntries, type TaxonomyKind } from '@/services/settings';
 import { applyTransition, getProduction, uniqueSlug, type ProductionRow } from '@/services/productions';
 
 // ------------------------------------------------------------------ candidature producteur (Q23)
 const ApplicationSchema = z.object({
   name: z.string().trim().min(2, 'Indiquez le nom de la société (2 caractères minimum).').max(60),
   city: z.string().trim().min(2, 'Indiquez la ville.').max(40),
-  country: z.enum(['TG', 'NG', 'GH', 'CI', 'SN', 'CM', 'ZA', 'BJ'], { message: 'Choisissez un pays.' }),
+  country: z.enum(ORIGIN_COUNTRIES, { message: 'Choisissez un pays.' }),
   bio: z.string().trim().min(30, 'Présentez votre société en 30 caractères au moins.').max(600),
 });
 
@@ -69,6 +70,10 @@ export async function saveProduction(_prev: SaveResult | null, formData: FormDat
     return { ok: false, message: 'Certains champs sont invalides.', issues };
   }
   const data = parsed.data;
+  // Un genre masqué depuis reste accepté sur une fiche qui l'utilisait déjà.
+  const { taxonomy: names } = await getSettings();
+  const known = (kind: TaxonomyKind, xs: string[]) => xs.every((x) => taxonomyEntries(names, kind).some((e) => e.name === x));
+  if (!known('genres', data.genres) || !known('languages', [...data.audioLanguages, ...data.subtitleLanguages])) return { ok: false, message: 'Un genre ou une langue n’est plus proposé : rechargez la page et choisissez dans la liste.' };
   if (intent === 'submit' && !isComplete(data)) {
     return { ok: false, message: 'La fiche est incomplète : corrigez les points signalés avant de la soumettre.', issues: submissionIssues(data) };
   }

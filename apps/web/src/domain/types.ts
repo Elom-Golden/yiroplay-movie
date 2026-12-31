@@ -5,10 +5,15 @@
  */
 
 export type ISODate = string; // « 2026-12-21T10:00:00.000Z »
-export type CountryCode = 'TG' | 'NG' | 'GH' | 'CI' | 'SN' | 'CM' | 'ZA' | 'BJ' | 'FR' | 'NL' | 'IN' | 'WORLD';
-export type Currency = 'XOF' | 'XAF' | 'NGN' | 'GHS' | 'ZAR' | 'EUR' | 'USD';
+/** Pays où la plateforme peut être ouverte : une monnaie et des moyens de paiement chacun (src/domain/markets.ts). */
+export type MarketCode =
+  | 'TG' | 'BJ' | 'CI' | 'SN' | 'ML' | 'BF' | 'NE' | 'GN'
+  | 'CM' | 'GA' | 'CG' | 'TD' | 'CF' | 'CD' | 'MG'
+  | 'FR' | 'US' | 'CA' | 'NG' | 'GH' | 'ZA';
+export type CountryCode = MarketCode | 'NL' | 'IN' | 'WORLD';
+export type Currency = 'XOF' | 'XAF' | 'GNF' | 'CDF' | 'MGA' | 'NGN' | 'GHS' | 'ZAR' | 'EUR' | 'USD' | 'CAD';
 
-/** Montant en unités entières de la devise (le franc CFA n'a pas de centimes). */
+/** Montant dans l'unité de la devise : 1500 FCFA, 6.99 € (deux décimales au plus). */
 export interface Money {
   amount: number;
   currency: Currency;

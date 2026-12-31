@@ -74,13 +74,13 @@ export function needsPreroll(o: { isEpisode: boolean; lastPrerollAt: number | nu
  * Spots d'une coupure : 2 en pré-roll d'un long-métrage, 1 sinon ; 30 s au total au maximum.
  * `turn` fait tourner les campagnes d'une coupure à l'autre.
  */
-export function pickSpots<T extends { durationSec: number }>(spots: readonly T[], brk: AdBreak, workDurationSec: number, turn: number): T[] {
+export function pickSpots<T extends { id: string; durationSec: number }>(spots: readonly T[], brk: AdBreak, workDurationSec: number, turn: number): T[] {
   const wanted = brk.kind === 'preroll' && workDurationSec > 45 * 60 ? 2 : 1;
   const out: T[] = [];
   let total = 0;
   for (let i = 0; i < spots.length && out.length < wanted; i++) {
     const s = spots[(turn + i) % spots.length];
-    if (total + s.durationSec > AD_RULES.maxBreakSec) continue;
+    if (total + s.durationSec > AD_RULES.maxBreakSec || out.some((x) => x.id === s.id)) continue;
     out.push(s);
     total += s.durationSec;
   }

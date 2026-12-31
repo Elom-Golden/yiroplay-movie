@@ -7,15 +7,16 @@
  */
 import { z } from 'zod';
 import type { AccessMode, CountryCode, Credit, Person, Season, Work, WorkType } from './types';
+import { MARKET_CODES } from './markets';
 import { rentalTermsForPrice } from './pricing';
+import type { MarketCode } from './types';
 
-export const SUBMISSION_GENRES = [
-  'Action', 'Comédie', 'Drame', 'Drame familial', 'Romance', 'Thriller', 'Policier', 'Historique', 'Animation',
-  'Aventure', 'Fiction', 'Fantastique et surnaturel', 'Société', 'Musique',
-] as const;
-export const SUBMISSION_LANGUAGES = ['Français', 'Anglais', 'Éwé', 'Mina', 'Yoruba', 'Twi', 'Wolof', 'Bambara', 'Haoussa', 'Zoulou'] as const;
-export const ORIGIN_COUNTRIES = ['TG', 'NG', 'GH', 'CI', 'SN', 'CM', 'ZA', 'BJ'] as const;
-export const TERRITORIES = ['WORLD', 'TG', 'NG', 'GH', 'CI', 'SN', 'CM', 'ZA', 'BJ', 'FR'] as const;
+/** Genre ou langue : la liste autorisée est tenue par l'administration et vérifiée à l'enregistrement. */
+const TaxonomyName = z.string().trim().min(2).max(40);
+/** Pays d'origine d'une œuvre ou d'un producteur : l'Afrique ; la diaspora est un territoire de diffusion. */
+const DIASPORA: readonly string[] = ['FR', 'US', 'CA'];
+export const ORIGIN_COUNTRIES = MARKET_CODES.filter((c) => !DIASPORA.includes(c)) as [MarketCode, ...MarketCode[]];
+export const TERRITORIES = ['WORLD', ...MARKET_CODES] as ['WORLD', ...MarketCode[]];
 export const ART_STYLES = ['sun', 'silh', 'beam', 'ring', 'bands', 'letter', 'wave'] as const;
 
 /** Palettes d'affiche provisoire proposées au producteur (tirées de la direction artistique « Crépuscule »). */
@@ -41,21 +42,21 @@ export const SubmissionDraftSchema = z.object({
   title: trim(80).min(1, 'Indiquez au moins le titre pour enregistrer le brouillon.'),
   type: z.enum(['film', 'serie', 'documentaire', 'court-metrage']).default('film'),
   synopsis: trim(600).default(''),
-  genres: z.array(z.enum(SUBMISSION_GENRES)).max(2, '2 genres maximum.').default([]),
+  genres: z.array(TaxonomyName).max(2, '2 genres maximum.').default([]),
   country: z.enum(ORIGIN_COUNTRIES).default('TG'),
   year: z.coerce.number().int().min(1960).max(2027).default(2026),
   ageRating: z.enum(['TP', '10+', '13+', '16+', '18+']).default('TP'),
   durationMin: z.coerce.number().int().min(0).max(300).default(0),
   director: trim(60).default(''),
   cast: z.array(trim(60)).max(8).default([]),
-  audioLanguages: z.array(z.enum(SUBMISSION_LANGUAGES)).max(6).default([]),
-  subtitleLanguages: z.array(z.enum(SUBMISSION_LANGUAGES)).max(6).default([]),
+  audioLanguages: z.array(TaxonomyName).max(6).default([]),
+  subtitleLanguages: z.array(TaxonomyName).max(6).default([]),
   seasons: z.array(SeasonSchema).max(10).default([]),
   poster: z.object({ artStyle: z.enum(ART_STYLES).default('sun'), palette: z.tuple([hex, hex, hex]).default(POSTER_PALETTES[0]) }).default({ artStyle: 'sun', palette: POSTER_PALETTES[0] }),
   /** Envoi vidéo SIMULÉ : seul le fait « fichier reçu » est conservé, aucun fichier n'est transmis. */
   videoReceived: z.boolean().default(false),
   trailerSec: z.coerce.number().int().min(0).max(1200).default(0),
-  territories: z.array(z.enum(TERRITORIES)).max(10).default(['WORLD']),
+  territories: z.array(z.enum(TERRITORIES)).max(TERRITORIES.length).default(['WORLD']),
   access: z.enum(['free', 'premium', 'rental', 'premium_or_rental']).default('premium'),
   rentalTier: z.union([z.literal(500), z.literal(1000), z.literal(1500)]).nullable().default(null),
   rightsDeclared: z.boolean().default(false),
