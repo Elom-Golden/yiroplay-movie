@@ -11,6 +11,7 @@ export const fr = {
     estimate: 'Estimation de démonstration',
     price: 'Prix de démonstration',
   },
+  a11y: { skip: 'Aller au contenu', table: 'Tableau, à faire défiler sur petit écran' },
   nav: {
     home: 'Accueil', films: 'Films', series: 'Séries', docs: 'Documentaires', explore: 'Explorer l’Afrique', exploreShort: 'Explorer',
     search: 'Recherche', myList: 'Ma liste', profile: 'Profil', login: 'Se connecter', signup: 'Créer un compte', logout: 'Se déconnecter',

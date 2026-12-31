@@ -26,7 +26,7 @@ function SearchForm({ q }: { q: string }) {
     <form action="/recherche" role="search" className="flex h-14 items-center gap-3 rounded-full border border-ember bg-white/4 px-5 shadow-[0_0_0_4px_rgba(255,122,26,.14)] sm:h-16 sm:px-6">
       <Search className="size-5 shrink-0 text-amber" aria-hidden="true" />
       <label htmlFor="q" className="sr-only">{t.search.placeholder}</label>
-      <input id="q" name="q" defaultValue={q} autoFocus placeholder={t.search.placeholder} className="h-full flex-1 bg-transparent text-base outline-none placeholder:text-taupe sm:text-lg" />
+      <input id="q" name="q" defaultValue={q} autoFocus placeholder={t.search.placeholder} className="h-full min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-taupe sm:text-lg" />
       <button className="rounded-full bg-ember px-4 py-2 text-sm font-bold text-ink">OK</button>
     </form>
   );

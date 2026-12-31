@@ -16,7 +16,6 @@ export function PosterCard({ work, size = 'md', priority }: { work: Work; size?:
       href={`/oeuvre/${work.slug}`}
       className={cn(w, 'group relative block aspect-[2/3] shrink-0 overflow-hidden rounded-card outline-none transition-transform duration-250 ease-cine hover:-translate-y-1 focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-ember')}
       style={{ boxShadow: `0 18px 40px -14px ${work.palette[1]}88` }}
-      aria-label={`${work.title} — ${TYPE_LABEL[work.type].one}, ${COUNTRIES[work.country].name}`}
       prefetch={priority ? true : undefined}
     >
       <PosterArt work={work} />
@@ -27,7 +26,7 @@ export function PosterCard({ work, size = 'md', priority }: { work: Work; size?:
       </div>
       <div className="absolute inset-x-3 bottom-3 z-10">
         <div className="mb-1.5 text-[9px] font-light uppercase tracking-[0.3em] text-white/70">{COUNTRIES[work.country].name}</div>
-        <div className="text-[15px] font-extrabold leading-[1.05] tracking-tight sm:text-[17px]">{work.title}</div>
+        <div className="text-[15px] font-extrabold leading-[1.05] tracking-tight sm:text-[17px]">{work.title}<span className="sr-only">, {TYPE_LABEL[work.type].one}</span></div>
         {director && creditName(work, director.personId) && size !== 'sm' && <div className="mt-1.5 hidden truncate text-[7px] uppercase tracking-[0.14em] text-white/45 sm:block">Un film de {creditName(work, director.personId)}</div>}
       </div>
       <div className="pointer-events-none absolute inset-0 rounded-card ring-0 ring-ember transition group-hover:ring-3" />

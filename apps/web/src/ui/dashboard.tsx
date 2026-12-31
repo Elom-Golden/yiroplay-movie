@@ -9,6 +9,7 @@ import { ExternalLink, LogOut } from 'lucide-react';
 import type { ProductionStatus } from '@/domain/types';
 import { STATUS_LABEL } from '@/domain/production';
 import { logout } from '@/app/actions';
+import { t } from '@/i18n/fr';
 import { DemoBanner } from './chrome';
 import { cn, PosterArt } from './primitives';
 import type { DashKind } from './dashboard-client';
@@ -20,9 +21,10 @@ export function DashboardShell({ kind, nav, user, children }: { kind: DashKind; 
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10" style={{ background: `radial-gradient(50% 40% at 85% 0%, ${tint}, transparent 70%)` }} />
       <aside className="z-30 flex flex-col gap-3 border-b border-line bg-night/85 px-4 pb-2 pt-3 backdrop-blur-md lg:fixed lg:inset-y-0 lg:left-0 lg:w-[248px] lg:gap-1 lg:border-b-0 lg:border-r lg:px-4 lg:py-[22px]">
         <div className="flex items-center gap-2.5 lg:px-2 lg:pb-[18px]">
-          <Link href={kind === 'pro' ? '/pro' : '/admin'} className="flex items-center gap-2.5" aria-label={kind === 'pro' ? 'Espace producteur — accueil' : 'Administration — accueil'}>
-            <Image src="/brand/logo-negatif.png" alt="" width={1200} height={570} className="h-[30px] w-auto" priority />
+          <Link href={kind === 'pro' ? '/pro' : '/admin'} className="flex items-center gap-2.5">
+            <Image src="/brand/logo-negatif.png" alt="Yiroplay" width={1200} height={570} sizes="63px" className="h-[30px] w-auto" priority />
             <span className="text-[10px] font-semibold leading-[1.35] tracking-[0.3em] text-sand">MOVIE<br />{kind === 'pro' ? 'ESPACE PRO' : 'ADMINISTRATION'}</span>
+            <span className="sr-only">, accueil</span>
           </Link>
           <div className="ml-auto lg:hidden">{user}</div>
         </div>
@@ -41,7 +43,7 @@ export function DashboardShell({ kind, nav, user, children }: { kind: DashKind; 
 export function UserCard({ name, subtitle, initials, kind }: { name: string; subtitle: string; initials: string; kind: DashKind }) {
   return (
     <div className="flex items-center gap-2.5 lg:rounded-xl lg:border lg:border-line lg:bg-white/4 lg:p-3">
-      <span className={cn('flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-extrabold text-white', kind === 'admin' ? 'bg-[linear-gradient(135deg,#7FD36B,#1F6B1C)]' : 'bg-[linear-gradient(135deg,#FF9A3D,#6B1F3A)]')}>{initials}</span>
+      <span className={cn('flex size-8 shrink-0 max-xs:hidden items-center justify-center rounded-full text-xs font-extrabold text-white', kind === 'admin' ? 'bg-[linear-gradient(135deg,#7FD36B,#1F6B1C)]' : 'bg-[linear-gradient(135deg,#FF9A3D,#6B1F3A)]')}>{initials}</span>
       <div className="hidden min-w-0 lg:block">
         <b className="block truncate text-[12.5px]">{name}</b>
         <span className="block truncate text-[11px] text-taupe">{subtitle}</span>
@@ -118,7 +120,7 @@ export function ProducerStatusPill({ status }: { status: keyof typeof PRODUCER_S
 /** Tableau des espaces de gestion (classe « tb » de la maquette). */
 export function Table({ head, children, className }: { head: ReactNode[]; children: ReactNode; className?: string }) {
   return (
-    <div className={cn('relative overflow-x-auto', className)}>
+    <div role="region" aria-label={t.a11y.table} tabIndex={0} className={cn('relative overflow-x-auto', className)}>
       <table className="w-full min-w-[640px] border-collapse text-left text-[13px]">
         <thead>
           <tr className="text-[11px] font-bold uppercase tracking-[0.12em] text-taupe">{head.map((h, i) => <th key={i} className="border-b border-line px-3 py-3 font-bold">{h}</th>)}</tr>

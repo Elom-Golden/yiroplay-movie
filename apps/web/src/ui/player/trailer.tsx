@@ -56,7 +56,8 @@ export function TrailerPlayer({ work, backHref }: { work: TrailerWork; backHref:
 
   return (
     <div className="absolute inset-0 overflow-hidden">
-      <div className="absolute inset-0" style={{ transform: `scale(${1.05 + (time / total) * 0.25})` }}><PosterArt work={work} landscape /></div>
+      <h1 className="sr-only">Bande-annonce : {work.title}</h1>
+      <div className="absolute inset-0 motion-reduce:!transform-none" style={{ transform: `scale(${1.05 + (time / total) * 0.25})` }}><PosterArt work={work} landscape /></div>
       <div className="absolute inset-0" style={{ background: `rgba(8,6,12,${scene ? 0.62 : 0.4})` }} />
       <div className="absolute inset-0 flex items-center justify-center px-6 pb-16 text-center sm:px-24">
         <div style={{ opacity, transform: `translateY(${(1 - Math.min(1, p / 0.2)) * 18}px)` }} className="max-w-[1000px]">
@@ -67,7 +68,7 @@ export function TrailerPlayer({ work, backHref }: { work: TrailerWork; backHref:
             </>
           ) : (
             <>
-              <h1 className="text-[44px] font-black leading-[.95] tracking-[-0.03em] sm:text-[92px]">{work.title}</h1>
+              <p className="text-[44px] font-black leading-[.95] tracking-[-0.03em] sm:text-[92px]">{work.title}</p>
               <Image src="/brand/logo-negatif.png" alt="Yiroplay Movie" width={1200} height={570} className="mx-auto mt-8 h-14 w-auto" />
             </>
           )}

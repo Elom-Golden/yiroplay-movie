@@ -14,7 +14,7 @@ const ICONS = { free: User, premium: Crown, producer: Clapperboard, admin: Shiel
 
 export default function LoginPage(props: PageProps<'/connexion'>) {
   return (
-    <div className="grid min-h-[calc(100dvh-28px)] lg:grid-cols-[1fr_1fr]">
+    <div className="grid grid-cols-1 min-h-[calc(100dvh-28px)] lg:grid-cols-[1fr_1fr]">
       <AuthVisual />
       <div className="mx-auto flex w-full max-w-[520px] flex-col justify-center px-5 py-10 sm:px-8">
         <h1 className="text-3xl font-extrabold">{t.auth.loginTitle}</h1>
@@ -66,8 +66,8 @@ function Accounts({ next }: { next: string }) {
               {next && a.role === 'viewer' && <input type="hidden" name="next" value={next} />}
               <button className="group flex w-full items-center gap-3.5 rounded-panel border border-line bg-white/4 p-3.5 text-left transition hover:border-ember">
                 <span className={`flex size-10 shrink-0 items-center justify-center rounded-full border ${k === 'premium' ? 'border-green/50 text-green-light' : 'border-line-2 text-ivory'}`}><Icon className="size-[18px]" /></span>
-                <span className="flex-1"><b className="block text-[15px]">{a.label}</b><span className="text-xs text-taupe">{a.description}</span></span>
-                <span className="flex h-8 items-center gap-1.5 rounded-full border border-line-2 px-3 text-xs font-bold group-hover:border-ember group-hover:bg-ember group-hover:text-ink">{t.auth.enter} <ArrowRight className="size-3.5" /></span>
+                <span className="min-w-0 flex-1"><b className="block text-[15px]">{a.label}</b><span className="text-xs text-taupe">{a.description}</span></span>
+                <span className="flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-line-2 px-3 text-xs font-bold group-hover:border-ember max-sm:px-2 group-hover:bg-ember group-hover:text-ink"><span className="max-sm:sr-only">{t.auth.enter}</span> <ArrowRight className="size-3.5" /></span>
               </button>
             </form>
           </li>

@@ -37,7 +37,7 @@ async function Rentals() {
           if (!w) return null;
           return (
             <li key={r.id} className="flex gap-4 rounded-panel border border-line bg-white/4 p-3.5">
-              <Link href={`/oeuvre/${w.slug}`} aria-label={w.title}><MiniPoster work={w} className="w-[76px]" /></Link>
+              <Link href={`/oeuvre/${w.slug}`}><MiniPoster work={w} className="w-[76px]" /><span className="sr-only">{w.title}</span></Link>
               <div className="min-w-0 flex-1">
                 <b className="block text-[15px]">{w.title}</b>
                 <span className={cn('mt-1.5 inline-flex h-6 items-center gap-1.5 rounded-full px-2.5 text-[11.5px] font-bold before:size-1.5 before:rounded-full before:bg-current', PILL[st.phase][1])}>{PILL[st.phase][0]}</span>

@@ -264,6 +264,8 @@ await Promise.all([
         const done = p.waitForResponse((r) => r.request().method() === 'POST' && r.url().includes('/connexion'));
         await p.getByRole('button', { name: 'Se connecter' }).last().click();
         await done;
+        // React vide le mot de passe une fois la réponse affichée : saisir avant ferait perdre l'essai suivant
+        await p.waitForFunction(() => document.querySelector('input[name=password]')?.value === '');
       }
       await p.getByText('Trop de tentatives').waitFor();
       const h = (await p.request.get(BASE)).headers();

@@ -29,6 +29,7 @@ BASE=http://localhost:3000 node e2e/parcours.mjs   # lots 1, 2, 5, 6
 BASE=http://localhost:3000 node e2e/lecteur.mjs    # lot 3 : lecteur et publicité
 BASE=http://localhost:3000 node e2e/achats.mjs     # lot 4 : achats simulés, cadeaux, budget data, limites
 BASE=http://localhost:3000 node e2e/pays.mjs       # lot 6 bis : pays, monnaies, tarifs, campagnes, diffusion, genres
+BASE=http://localhost:3000 node e2e/accessibilite.mjs  # lot 7 : WCAG 2.2 AA (axe), 320 px, titres ; lecture seule
 ```
 
 ## Architecture

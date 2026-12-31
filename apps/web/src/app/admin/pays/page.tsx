@@ -53,7 +53,7 @@ async function Countries({ searchParams }: PageProps<'/admin/pays'>) {
             <fieldset className="group">
               <legend className="sr-only">Pays de diffusion</legend>
               <label className={CHIP}><input type="checkbox" name="world" value="1" defaultChecked={picked.territories.includes('WORLD')} className="accent-ember" />Tous les pays</label>
-              <div className="mt-3 group-has-[input[name=world]:checked]:pointer-events-none group-has-[input[name=world]:checked]:opacity-40"><CountryPicker selected={picked.territories} /></div>
+              <div className="mt-3 group-has-[input[name=world]:checked]:hidden"><CountryPicker selected={picked.territories} /></div>
             </fieldset>
             <Button type="submit" size="sm" className="mt-4">Enregistrer la diffusion</Button>
           </SaveForm>

@@ -15,7 +15,7 @@ const LINKS = [
   { href: '/catalogue?type=film', label: t.nav.films, match: 'type=film' },
   { href: '/catalogue?type=serie', label: t.nav.series, match: 'type=serie' },
   { href: '/catalogue?type=documentaire', label: t.nav.docs, match: 'type=documentaire' },
-  { href: '/explorer', label: t.nav.explore },
+  { href: '/explorer', label: t.nav.explore, short: t.nav.exploreShort },
   { href: '/ma-liste', label: t.nav.myList },
 ];
 
@@ -30,14 +30,14 @@ export const MobileTabBar = () => <WithPath view={MobileTabBarView} />;
 
 function NavLinksView({ path }: { path: string }) {
   return (
-    <nav aria-label="Navigation principale" className="hidden items-center gap-7 lg:flex">
+    <nav aria-label="Navigation principale" className="hidden items-center gap-3.5 whitespace-nowrap lg:flex xl:gap-5 2xl:gap-7">
       {LINKS.map((l) => {
         const base = l.href.split('?')[0];
         const on = l.exact ? path === '/' : path.startsWith(base) && base !== '/catalogue';
         return (
           <Link key={l.href} href={l.href} aria-current={on ? 'page' : undefined}
             className={cn('relative py-6 text-sm transition-colors', on ? 'font-bold text-ivory after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:rounded-full after:bg-ember' : 'font-medium text-sand hover:text-ivory')}>
-            {l.label}
+            {l.short ? <><span className="xl:hidden">{l.short}</span><span className="max-xl:hidden">{l.label}</span></> : l.label}
           </Link>
         );
       })}
@@ -76,12 +76,12 @@ export function CountrySelect({ country, closed }: { country: MarketCode; closed
     await setCountry(data);
   });
   return (
-    <form action={setCountry} className="ml-auto flex items-center gap-1.5 text-sand">
+    <form action={setCountry} className="relative ml-auto flex items-center gap-1.5 text-sand">
       <MapPin className="size-3.5" aria-hidden="true" />
-      <label htmlFor="sim-country" className="hidden sm:inline">{t.demo.country} :</label>
+      <label htmlFor="sim-country" className="max-sm:sr-only">{t.demo.country} :</label>
       <span className="relative">
         <select id="sim-country" name="country" value={shown} onChange={(e) => pick(e.target.value)}
-          className="cursor-pointer appearance-none bg-transparent pr-4 font-bold text-ivory outline-none">
+          className="cursor-pointer appearance-none bg-transparent pr-4 font-bold text-ivory field-sizing-content max-sm:max-w-[40vw]">
           {MARKET_REGIONS.map((r) => (
             <optgroup key={r.label} label={r.label} className="bg-surface text-taupe">
               {r.countries.map((c) => { const shut = c !== shown && closed.includes(c); return <option key={c} value={c} disabled={shut} className="bg-surface text-ivory">{COUNTRIES[c].name}{shut && ' (fermé)'}</option>; })}
